@@ -1,0 +1,6 @@
+{
+  "voice": "sat_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Santali. Install piper-tts voice files separately."
+}

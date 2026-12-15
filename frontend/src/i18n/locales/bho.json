@@ -1,0 +1,15 @@
+{
+  "code": "bho",
+  "nativeName": "भोजपुरी",
+  "english": "Bhojpuri",
+  "script": "Devanagari",
+  "rtl": false,
+  "translationsComplete": false,
+  "translatorReviewed": false,
+  "notes": "Bhojpuri translations for DR Vision AI.",
+  "translations": {
+    "nav": "मेनू",
+    "common": "कॉपी किया गया",
+    "landing": "डायबिटिक रेटिनोपैथी स्क्रिनिंग के लिए AI सहायता।"
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "register_patient": [
+    "I want to register",
+    "register a patient",
+    "new patient",
+    "sign up",
+    "create account"
+  ],
+  "start_screening": [
+    "I want to start my eye screening",
+    "start screening",
+    "begin screening",
+    "run AI screening"
+  ],
+  "explain_result": [
+    "Please explain my result",
+    "what does my result mean",
+    "explain the AI result",
+    "tell me about my screening"
+  ],
+  "next_steps": [
+    "What should I do next?",
+    "next steps",
+    "what now",
+    "what happens after"
+  ],
+  "speak_to_doctor": [
+    "I want to speak to a doctor",
+    "talk to doctor",
+    "consult doctor",
+    "doctor referral"
+  ],
+  "repeat": [
+    "Please repeat that",
+    "say again",
+    "repeat",
+    "say it again"
+  ],
+  "change_language": [
+    "Change my language",
+    "switch language",
+    "change language",
+    "different language"
+  ],
+  "cannot_understand": [
+    "I cannot understand the instructions",
+    "I don't understand",
+    "confused",
+    "help me understand"
+  ]
+}

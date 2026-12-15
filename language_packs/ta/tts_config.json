@@ -1,0 +1,6 @@
+{
+  "voice": "ta_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Tamil. Install piper-tts voice files separately."
+}

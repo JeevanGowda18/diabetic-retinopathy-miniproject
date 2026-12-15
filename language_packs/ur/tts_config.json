@@ -1,0 +1,6 @@
+{
+  "voice": "ur_PK-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Urdu. Install piper-tts voice files separately."
+}

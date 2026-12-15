@@ -1,0 +1,6 @@
+{
+  "voice": "te_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Telugu. Install piper-tts voice files separately."
+}

@@ -1,0 +1,6 @@
+{
+  "voice": "en_US-lessac-medium",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for English. Install piper-tts voice files separately."
+}

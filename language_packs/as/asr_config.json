@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "as",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Assamese. Actual ASR support depends on model availability."
+}

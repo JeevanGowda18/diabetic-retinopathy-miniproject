@@ -1,0 +1,6 @@
+{
+  "voice": "as_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Assamese. Install piper-tts voice files separately."
+}

@@ -1,0 +1,57 @@
+{
+  "code": "as",
+  "nativeName": "অসমীয়া",
+  "english": "অসমীয়া",
+  "script": "Bengali",
+  "rtl": false,
+  "translationsComplete": false,
+  "translatorReviewed": false,
+  "notes": "Machine-translated from English using deep_translator. Needs clinical review.",
+  "translations": {
+    "nav": {
+      "nav": "Menu"
+    },
+    "common": {
+      "common": "Copied"
+    },
+    "landing": {
+      "landing": "DR Vision AI — AI screening support for primary and rural eye care."
+    },
+    "login": {
+      "login": "Back to sign in"
+    },
+    "dashboard": {
+      "dashboard": "Password"
+    },
+    "patients": {
+      "patients": "Open record"
+    },
+    "patientDetail": {
+      "patientDetail": "Age / gender"
+    },
+    "screening": {
+      "screening": "Run another screening"
+    },
+    "scanning": {
+      "scanning": "No result was created. Read the error below and try again."
+    },
+    "results": {
+      "results": "Image quality is limited. Consider repeating the photograph before relying on this result."
+    },
+    "screening_results": {
+      "screening_results": "Proliferative DR"
+    },
+    "reports": {
+      "reports": "PDF attached"
+    },
+    "admin": {
+      "admin": "Account updated."
+    },
+    "staff": {
+      "staff": "Last sign-in"
+    },
+    "help": {
+      "help": "[{\"q\": \"Does the app work offline?\", \"a\": \"The AI runs on the clinic server, so no internet is needed for screening once installed. Email delivery does need internet.\"}, {\"q\": \"How accurate is the model?\", \"a\": \"Accuracy depends on the training dataset and image quality. The Admin → System page shows the deployed model version. Treat every output as decision support, not a diagnosis.\"}]"
+    }
+  }
+}

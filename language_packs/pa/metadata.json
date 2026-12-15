@@ -1,0 +1,15 @@
+{
+  "code": "pa",
+  "name": "Punjabi",
+  "native": "ਪੰਜਾਬੀ",
+  "script": "Gurmukhi",
+  "family": "Indo-European",
+  "region": "India/Pakistan",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "pa",
+  "tts_voice": "pa_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Punjabi language pack for DR Vision AI."
+}

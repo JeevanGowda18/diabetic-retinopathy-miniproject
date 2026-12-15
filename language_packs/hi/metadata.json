@@ -1,0 +1,15 @@
+{
+  "code": "hi",
+  "name": "Hindi",
+  "native": "हिन्दी",
+  "script": "Devanagari",
+  "family": "Indo-European",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "hi",
+  "tts_voice": "hi_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Hindi language pack for DR Vision AI."
+}

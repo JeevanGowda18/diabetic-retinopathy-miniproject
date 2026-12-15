@@ -1,0 +1,15 @@
+{
+  "code": "en",
+  "name": "English",
+  "native": "English",
+  "script": "Latin",
+  "family": "Indo-European",
+  "region": "Global",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "en",
+  "tts_voice": "en_US-lessac-medium",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "English language pack for DR Vision AI."
+}

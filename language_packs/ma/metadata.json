@@ -1,0 +1,15 @@
+{
+  "code": "ma",
+  "name": "Maithili",
+  "native": "मैथिली",
+  "script": "Devanagari",
+  "family": "Indo-European",
+  "region": "India/Nepal",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "ma",
+  "tts_voice": "ma_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Maithili language pack for DR Vision AI."
+}

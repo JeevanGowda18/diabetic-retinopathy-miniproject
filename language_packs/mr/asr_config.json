@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "mr",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Marathi. Actual ASR support depends on model availability."
+}

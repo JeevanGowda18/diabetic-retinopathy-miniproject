@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "ma",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Maithili. Actual ASR support depends on model availability."
+}

@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "ks",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Kashmiri. Actual ASR support depends on model availability."
+}

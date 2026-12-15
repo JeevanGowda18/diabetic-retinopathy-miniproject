@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "ne",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Nepali. Actual ASR support depends on model availability."
+}

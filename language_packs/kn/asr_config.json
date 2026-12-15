@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "kn",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Kannada. Actual ASR support depends on model availability."
+}

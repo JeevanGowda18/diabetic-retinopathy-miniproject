@@ -1,0 +1,15 @@
+{
+  "code": "ur",
+  "name": "Urdu",
+  "native": "اردو",
+  "script": "Arabic",
+  "family": "Indo-European",
+  "region": "India/Pakistan",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "ur",
+  "tts_voice": "ur_PK-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": true,
+  "notes": "Urdu language pack for DR Vision AI."
+}

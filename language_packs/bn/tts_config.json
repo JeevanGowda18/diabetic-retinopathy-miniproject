@@ -1,0 +1,6 @@
+{
+  "voice": "bn_BD-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Bengali. Install piper-tts voice files separately."
+}

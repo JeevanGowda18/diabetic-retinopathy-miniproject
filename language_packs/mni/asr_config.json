@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "mni",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Manipuri (Meitei). Actual ASR support depends on model availability."
+}

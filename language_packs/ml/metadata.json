@@ -1,0 +1,15 @@
+{
+  "code": "ml",
+  "name": "Malayalam",
+  "native": "മലയാളം",
+  "script": "Malayalam",
+  "family": "Dravidian",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "ml",
+  "tts_voice": "ml_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Malayalam language pack for DR Vision AI."
+}

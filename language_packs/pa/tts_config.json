@@ -1,0 +1,6 @@
+{
+  "voice": "pa_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Punjabi. Install piper-tts voice files separately."
+}

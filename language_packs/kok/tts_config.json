@@ -1,0 +1,6 @@
+{
+  "voice": "kok_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Konkani. Install piper-tts voice files separately."
+}

@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "ur",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Urdu. Actual ASR support depends on model availability."
+}

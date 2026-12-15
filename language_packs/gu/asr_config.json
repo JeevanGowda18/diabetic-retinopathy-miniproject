@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "gu",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Gujarati. Actual ASR support depends on model availability."
+}

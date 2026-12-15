@@ -1,0 +1,15 @@
+{
+  "code": "or",
+  "name": "Odia",
+  "native": "ଓଡ଼ିଆ",
+  "script": "Odia",
+  "family": "Indo-European",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "or",
+  "tts_voice": "or_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Odia language pack for DR Vision AI."
+}

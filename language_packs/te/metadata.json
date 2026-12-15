@@ -1,0 +1,15 @@
+{
+  "code": "te",
+  "name": "Telugu",
+  "native": "తెలుగు",
+  "script": "Telugu",
+  "family": "Dravidian",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "te",
+  "tts_voice": "te_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Telugu language pack for DR Vision AI."
+}

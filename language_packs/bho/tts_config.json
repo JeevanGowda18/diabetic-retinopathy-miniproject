@@ -1,0 +1,6 @@
+{
+  "voice": "bho_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Bhojpuri. Install piper-tts voice files separately."
+}

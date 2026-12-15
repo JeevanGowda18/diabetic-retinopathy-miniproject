@@ -1,0 +1,15 @@
+{
+  "code": "gu",
+  "name": "Gujarati",
+  "native": "ગુજરાતી",
+  "script": "Gujarati",
+  "family": "Indo-European",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "gu",
+  "tts_voice": "gu_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Gujarati language pack for DR Vision AI."
+}

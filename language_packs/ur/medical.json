@@ -1,0 +1,10 @@
+{
+  "what_is_dr": "Diabetic retinopathy is a diabetes complication that affects the eyes. High blood sugar damages the small blood vessels at the back of the eye (retina).",
+  "why_screen": "Regular screening can detect diabetic retinopathy before you notice any vision changes. Early detection helps prevent vision loss.",
+  "what_happens": "During screening, a photograph of the back of your eye is taken. An AI system examines the image and a doctor reviews the result.",
+  "retake_image": "The image may need to be retaken if it is blurry, has glare, or does not show the full retina clearly.",
+  "dr_grades": "The five DR stages are: 0 No DR, 1 Mild NPDR, 2 Moderate NPDR, 3 Severe NPDR, 4 Proliferative DR. Higher stages need faster specialist review.",
+  "ai_prediction_meaning": "The AI prediction is the model's estimate of your DR stage based on the retinal image. It is not a diagnosis — a doctor must confirm it.",
+  "doctor_verification": "Doctor verification is important because only a qualified ophthalmologist can confirm the diagnosis and decide on treatment.",
+  "seek_medical_attention": "Seek immediate medical attention if you experience sudden vision loss, floaters, flashes of light, or severe eye pain."
+}

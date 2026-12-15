@@ -1,0 +1,6 @@
+{
+  "voice": "kn_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Kannada. Install piper-tts voice files separately."
+}

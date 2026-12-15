@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "bn",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Bengali. Actual ASR support depends on model availability."
+}

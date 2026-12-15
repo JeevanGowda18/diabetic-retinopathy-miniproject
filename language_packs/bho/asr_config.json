@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "bho",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Bhojpuri. Actual ASR support depends on model availability."
+}

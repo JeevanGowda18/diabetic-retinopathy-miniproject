@@ -1,0 +1,6 @@
+{
+  "voice": "ks_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Kashmiri. Install piper-tts voice files separately."
+}

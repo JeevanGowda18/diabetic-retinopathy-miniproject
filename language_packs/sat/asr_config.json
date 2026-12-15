@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "sat",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Santali. Actual ASR support depends on model availability."
+}

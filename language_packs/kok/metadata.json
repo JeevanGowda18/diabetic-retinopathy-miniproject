@@ -1,0 +1,15 @@
+{
+  "code": "kok",
+  "name": "Konkani",
+  "native": "कोंकणी",
+  "script": "Devanagari",
+  "family": "Indo-European",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "kok",
+  "tts_voice": "kok_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Konkani language pack for DR Vision AI."
+}

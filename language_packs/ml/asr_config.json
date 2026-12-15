@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "ml",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Malayalam. Actual ASR support depends on model availability."
+}

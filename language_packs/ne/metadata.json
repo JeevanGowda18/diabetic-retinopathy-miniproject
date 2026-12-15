@@ -1,0 +1,15 @@
+{
+  "code": "ne",
+  "name": "Nepali",
+  "native": "नेपाली",
+  "script": "Devanagari",
+  "family": "Indo-European",
+  "region": "India/Nepal",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "ne",
+  "tts_voice": "ne_NP-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Nepali language pack for DR Vision AI."
+}

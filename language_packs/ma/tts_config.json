@@ -1,0 +1,6 @@
+{
+  "voice": "ma_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Maithili. Install piper-tts voice files separately."
+}

@@ -1,0 +1,6 @@
+{
+  "voice": "ne_NP-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Nepali. Install piper-tts voice files separately."
+}

@@ -1,0 +1,6 @@
+{
+  "voice": "or_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Odia. Install piper-tts voice files separately."
+}

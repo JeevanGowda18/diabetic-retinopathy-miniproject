@@ -1,0 +1,15 @@
+{
+  "code": "ks",
+  "name": "Kashmiri",
+  "native": "कॉशुर",
+  "script": "Devanagari",
+  "family": "Indo-European",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "ks",
+  "tts_voice": "ks_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Kashmiri language pack for DR Vision AI."
+}

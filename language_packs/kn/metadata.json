@@ -1,0 +1,15 @@
+{
+  "code": "kn",
+  "name": "Kannada",
+  "native": "ಕನ್ನಡ",
+  "script": "Kannada",
+  "family": "Dravidian",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "kn",
+  "tts_voice": "kn_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Kannada language pack for DR Vision AI."
+}

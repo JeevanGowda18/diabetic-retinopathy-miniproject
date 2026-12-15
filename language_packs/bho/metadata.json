@@ -1,0 +1,15 @@
+{
+  "code": "bho",
+  "name": "Bhojpuri",
+  "native": "भोजपुरी",
+  "script": "Devanagari",
+  "family": "Indo-Aryan",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "bho",
+  "tts_voice": "bho_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Bhojpuri language pack for DR Vision AI."
+}

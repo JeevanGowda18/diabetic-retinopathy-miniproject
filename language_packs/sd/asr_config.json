@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "sd",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Sindhi. Actual ASR support depends on model availability."
+}

@@ -1,0 +1,6 @@
+{
+  "voice": "doi_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Dogri. Install piper-tts voice files separately."
+}

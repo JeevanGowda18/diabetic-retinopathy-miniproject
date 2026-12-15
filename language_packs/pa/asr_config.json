@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "pa",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Punjabi. Actual ASR support depends on model availability."
+}

@@ -1,0 +1,15 @@
+{
+  "code": "bn",
+  "name": "Bengali",
+  "native": "বাংলা",
+  "script": "Bengali",
+  "family": "Indo-European",
+  "region": "India/Bangladesh",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "bn",
+  "tts_voice": "bn_BD-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Bengali language pack for DR Vision AI."
+}

@@ -1,0 +1,40 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
+
+# Node / frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+*.tsbuildinfo
+
+# Runtime data (patient images, DB, model checkpoints, reports)
+data/uploads/
+data/gradcam/
+data/reports/
+data/datasets/
+data/model/*.pth
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+
+# Logs / OS noise
+*.log
+*.out
+*.err
+.DS_Store
+Thumbs.db
+desktop.ini

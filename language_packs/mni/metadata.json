@@ -1,0 +1,15 @@
+{
+  "code": "mni",
+  "name": "Manipuri (Meitei)",
+  "native": "মৈতৈলোন্",
+  "script": "Bengali",
+  "family": "Sino-Tibetan",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "mni",
+  "tts_voice": "mni_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Manipuri (Meitei) language pack for DR Vision AI."
+}

@@ -1,0 +1,15 @@
+{
+  "code": "br",
+  "name": "Bodo",
+  "native": "बोरो",
+  "script": "Devanagari",
+  "family": "Sino-Tibetan",
+  "region": "India",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "br",
+  "tts_voice": "br_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Bodo language pack for DR Vision AI."
+}

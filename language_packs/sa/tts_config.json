@@ -1,0 +1,6 @@
+{
+  "voice": "sa_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Sanskrit. Install piper-tts voice files separately."
+}

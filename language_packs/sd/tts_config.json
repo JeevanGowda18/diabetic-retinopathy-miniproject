@@ -1,0 +1,6 @@
+{
+  "voice": "sd_PK-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Sindhi. Install piper-tts voice files separately."
+}

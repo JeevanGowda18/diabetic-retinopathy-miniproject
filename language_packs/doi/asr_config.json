@@ -1,0 +1,6 @@
+{
+  "model": "whisper-tiny",
+  "lang_code": "doi",
+  "cpu_optimized": true,
+  "note": "Whisper multilingual tiny model for Dogri. Actual ASR support depends on model availability."
+}

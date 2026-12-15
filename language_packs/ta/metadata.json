@@ -1,0 +1,15 @@
+{
+  "code": "ta",
+  "name": "Tamil",
+  "native": "தமிழ்",
+  "script": "Tamil",
+  "family": "Dravidian",
+  "region": "India/Sri Lanka",
+  "asr_model": "whisper-tiny",
+  "asr_lang_code": "ta",
+  "tts_voice": "ta_IN-...",
+  "tts_available": false,
+  "script_font": "Noto Sans",
+  "rtl": false,
+  "notes": "Tamil language pack for DR Vision AI."
+}

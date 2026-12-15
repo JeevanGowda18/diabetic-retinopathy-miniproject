@@ -1,0 +1,6 @@
+{
+  "voice": "br_IN-...",
+  "engine": "piper",
+  "available": false,
+  "note": "Piper TTS voice for Bodo. Install piper-tts voice files separately."
+}
