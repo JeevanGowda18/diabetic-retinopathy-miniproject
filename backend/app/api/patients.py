@@ -215,3 +215,24 @@ def patient_screenings(patient_id):
         "patientName": patient.name,
     }
     return json_response(200, {"code": "OK", "data": result})
+
+
+@bp.route("/<int:patient_id>/history", methods=["GET"])
+@auth_required()
+def patient_history(patient_id):
+    """Advanced screening history for one patient.
+
+    Returns every screening ever recorded for the patient, a chronological
+    progression timeline and the historical PDF reports. Access follows the
+    same rules as the rest of the patient API: a doctor may only open the
+    history of a patient assigned to them.
+    """
+    from app.api.errors import get_current_user
+    from app.services.history_service import build_patient_history
+    user = get_current_user()
+    patient = Patient.query.get(patient_id)
+    if not patient:
+        return error_response(404, "Patient not found.", "NOT_FOUND")
+    if user and user.role == RoleEnum.DOCTOR.value and patient.doctor_id != user.id:
+        return error_response(403, "You can only view patients assigned to you.", "FORBIDDEN")
+    return json_response(200, {"code": "OK", "data": build_patient_history(patient)})

@@ -1,8 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   adminApi,
+  guidanceApi,
+  notificationsApi,
   patientsApi,
   reportsApi,
+  reviewApi,
   screeningsApi,
 } from "@/api/client";
 
@@ -37,7 +40,116 @@ export type ScreeningRow = {
   imageHeight: number | null;
   gradcamPath: string | null;
   hasGradcam: boolean;
+  enhancedImageUrl?: string | null;
+  hasEnhancedImage?: boolean;
   prediction?: { predictedClass: number; classLabel: string; confidence: number } | null;
+};
+
+/** Stage 4 — the six doctor-review workflow states. */
+export type ReviewStatus =
+  | "pending"
+  | "in_progress"
+  | "confirmed"
+  | "modified"
+  | "rejected"
+  | "recapture_required";
+
+export type DoctorReviewRow = {
+  id: number;
+  screeningId: number;
+  doctorId: number;
+  doctorName: string | null;
+  status: string;
+  observations: string | null;
+  referralInitiated: boolean;
+  referralRecordedBy: number | null;
+  referralDate: string | null;
+  clinicalAssessment: string | null;
+  doctorGrade: number | null;
+  doctorGradeLabel: string | null;
+  aiGradeConfirmed: boolean;
+  reviewNotes: string | null;
+  recaptureReason: string | null;
+  startedReviewAt: string | null;
+  decidedAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+export type TreatmentGuidanceRow = {
+  id: number;
+  screeningId: number;
+  doctorId: number;
+  doctorName: string | null;
+  clinicalAssessment: string | null;
+  recommendedNextSteps: string | null;
+  followUpInstructions: string | null;
+  referralRecommended: boolean;
+  referralNotes: string | null;
+  followUpDate: string | null;
+  treatmentPlan: string | null;
+  approvedBy: number | null;
+  approvedByName: string | null;
+  approvedAt: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+export type GuidanceRecordRow = {
+  id: number;
+  screeningId: number;
+  staffId: number;
+  staffName: string | null;
+  preScreeningExplained: boolean;
+  procedureExplained: boolean;
+  postScreeningExplained: boolean;
+  patientAcknowledged: boolean;
+  patientAcknowledgementNote: string | null;
+  languageExplained: string | null;
+  notes: string | null;
+  createdAt: string | null;
+  updatedAt: string | null;
+};
+
+export type OutcomeGuidance = {
+  key: string;
+  headline: string;
+  meaning: string;
+  whyDoctorVerification: string;
+  nextSteps: string[];
+  urgency: "routine" | "soon" | "urgent";
+  doctorGuidanceRecorded: boolean;
+  reviewStatus: string;
+  notADiagnosis: string;
+  warningSignsTitle: string;
+  warningSigns: string[];
+};
+
+export type ReviewWorkspace = {
+  screening: ScreeningRow;
+  patient: PatientRow | null;
+  prediction: PredictionRow | null;
+  review: DoctorReviewRow | null;
+  reviews: DoctorReviewRow[];
+  treatmentGuidance: TreatmentGuidanceRow | null;
+  guidanceRecord: GuidanceRecordRow | null;
+  history: Array<{
+    id: number;
+    screeningId: string;
+    screeningDate: string | null;
+    reviewStatus: string;
+    predictedClass: number | null;
+    classLabel: string | null;
+    confidence: number | null;
+    imageUrl: string | null;
+    gradcamPath: string | null;
+  }>;
+  aiGrade: number | null;
+  aiGradeLabel: string | null;
+  canReview: boolean;
+  canSaveGuidance: boolean;
+  classNames: string[];
+  enhancedImageError?: string | null;
 };
 
 export type PredictionRow = {
@@ -79,6 +191,118 @@ export type UserRow = {
   is_active: boolean;
   createdAt: string;
   lastLoginAt: string | null;
+};
+
+// ---------------- Advanced screening history ----------------
+
+export type HistoryAiBlock = {
+  predictedClass: number;
+  classLabel: string;
+  confidence: number;
+  probabilities: number[];
+  imageQualityStatus: string;
+  qualityScore: number | null;
+  modelVersion: string;
+};
+
+export type HistoryVerificationBlock = {
+  reviewStatus: string;
+  verified: boolean;
+  verifiedGrade: number | null;
+  verifiedGradeLabel: string | null;
+  aiGradeConfirmed: boolean | null;
+  doctorId: number | null;
+  doctorName: string | null;
+  reviewedAt: string | null;
+  observations: string | null;
+  reviewNotes: string | null;
+  clinicalAssessment: string | null;
+  recaptureReason: string | null;
+  guidanceApproved: boolean;
+  guidanceApprovedBy: string | null;
+  guidanceApprovedAt: string | null;
+  followUpDate: string | null;
+};
+
+export type HistoryReportBlock = {
+  id: number;
+  reportId: string;
+  fileName: string;
+  fileSize: number | null;
+  generatedAt: string | null;
+  version: number;
+  previewUrl: string;
+  downloadUrl: string;
+};
+
+export type HistoryEntry = {
+  id: number;
+  screeningId: string;
+  screeningDate: string;
+  status: string;
+  ai: HistoryAiBlock | null;
+  verification: HistoryVerificationBlock;
+  image: {
+    url: string | null;
+    gradcamUrl: string | null;
+    enhancedUrl: string | null;
+    filename: string | null;
+    width: number | null;
+    height: number | null;
+  };
+  reports: HistoryReportBlock[];
+};
+
+export type PatientHistory = {
+  patient: {
+    id: number;
+    patientId: string;
+    name: string;
+    age: number | null;
+    gender: string | null;
+    doctorId: number | null;
+    doctorName: string | null;
+    createdAt: string | null;
+  };
+  summary: {
+    totalScreenings: number;
+    verifiedCount: number;
+    pendingCount: number;
+    flaggedCount: number;
+    reportCount: number;
+    firstScreeningDate: string | null;
+    lastScreeningDate: string | null;
+    aiStageTrend: "improved" | "worsened" | "stable" | null;
+    doctorStageTrend: "improved" | "worsened" | "stable" | null;
+    latestAiGrade: string | null;
+    latestVerifiedGrade: string | null;
+  };
+  timeline: HistoryEntry[];
+  screenings: HistoryEntry[];
+  classNames: string[];
+};
+
+// ---------------- Notifications ----------------
+
+export type NotificationRow = {
+  id: number;
+  type: string;
+  title: string;
+  description: string | null;
+  screeningId: number | null;
+  screeningCode: string | null;
+  patientId: number | null;
+  patientCode: string | null;
+  link: string | null;
+  actorName: string | null;
+  isRead: boolean;
+  createdAt: string | null;
+};
+
+export type NotificationList = {
+  items: NotificationRow[];
+  total: number;
+  unreadCount: number;
 };
 
 const unwrap = (r: { data: any }) => r.data?.data;
@@ -202,6 +426,82 @@ export function useAdminHealth() {
   });
 }
 
+// ---------------- Stage 4: doctor review ----------------
+
+export function useReviewQueue(params: Record<string, unknown> = {}) {
+  return useQuery({
+    queryKey: ["reviewQueue", params],
+    queryFn: () => reviewApi.queue(params).then(unwrap),
+    staleTime: 10_000,
+  });
+}
+
+export function useReviewWorkspace(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ["reviewWorkspace", id],
+    queryFn: () => reviewApi.get(id as number).then(unwrap),
+    enabled: !!id,
+    retry: false,
+  });
+}
+
+export function useTreatmentGuidance(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ["treatmentGuidance", id],
+    queryFn: () => reviewApi.guidance(id as number).then(unwrap),
+    enabled: !!id,
+  });
+}
+
+// ---------------- Stage 4: patient guidance ----------------
+
+export function useGuidanceContent() {
+  return useQuery({
+    queryKey: ["guidanceContent"],
+    queryFn: () => guidanceApi.content().then(unwrap),
+    staleTime: 5 * 60_000,
+  });
+}
+
+export function useScreeningGuidance(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ["screeningGuidance", id],
+    queryFn: () => guidanceApi.forScreening(id as number).then(unwrap),
+    enabled: !!id,
+  });
+}
+
+export function useGuidanceRecord(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ["guidanceRecord", id],
+    queryFn: () => guidanceApi.record(id as number).then(unwrap),
+    enabled: !!id,
+  });
+}
+
+// ---------------- Advanced screening history ----------------
+
+export function usePatientHistory(id: number | null | undefined) {
+  return useQuery({
+    queryKey: ["patientHistory", id],
+    queryFn: () => patientsApi.screeningHistory(id as number).then(unwrap),
+    enabled: !!id,
+    retry: false,
+  });
+}
+
+// ---------------- Notifications ----------------
+
+export function useNotifications() {
+  return useQuery({
+    queryKey: ["notifications"],
+    queryFn: () => notificationsApi.list({ limit: 30 }).then(unwrap),
+    staleTime: 10_000,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
+  });
+}
+
 // ---------------- Mutations ----------------
 
 export function useCreatePatient() {
@@ -316,5 +616,74 @@ export function useDeactivateUser() {
   return useMutation({
     mutationFn: (id: number) => adminApi.deactivateUser(id),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["adminUsers"] }),
+  });
+}
+
+// ---------------- Stage 4 mutations ----------------
+
+/** Invalidates every view that shows a screening's review state. */
+function invalidateReviewState(qc: ReturnType<typeof useQueryClient>, id: number) {
+  void qc.invalidateQueries({ queryKey: ["reviewWorkspace", id] });
+  void qc.invalidateQueries({ queryKey: ["treatmentGuidance", id] });
+  void qc.invalidateQueries({ queryKey: ["screening", id] });
+  void qc.invalidateQueries({ queryKey: ["screeningGuidance", id] });
+  void qc.invalidateQueries({ queryKey: ["screenings"] });
+  void qc.invalidateQueries({ queryKey: ["reviewQueue"] });
+  void qc.invalidateQueries({ queryKey: ["patientScreenings"] });
+  void qc.invalidateQueries({ queryKey: ["dashboard"] });
+}
+
+export function useStartReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => reviewApi.start(id),
+    onSuccess: (_r, id) => invalidateReviewState(qc, id),
+  });
+}
+
+export function useSubmitReview() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: any }) => reviewApi.submit(id, data),
+    onSuccess: (_r, vars) => invalidateReviewState(qc, vars.id),
+  });
+}
+
+export function useSaveTreatmentGuidance() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: any }) => reviewApi.saveGuidance(id, data),
+    onSuccess: (_r, vars) => invalidateReviewState(qc, vars.id),
+  });
+}
+
+export function useSaveGuidanceRecord() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: number; data: any }) => guidanceApi.saveRecord(id, data),
+    onSuccess: (_r, vars) => {
+      void qc.invalidateQueries({ queryKey: ["guidanceRecord", vars.id] });
+      void qc.invalidateQueries({ queryKey: ["screeningGuidance", vars.id] });
+      void qc.invalidateQueries({ queryKey: ["reviewWorkspace", vars.id] });
+      void qc.invalidateQueries({ queryKey: ["screening", vars.id] });
+    },
+  });
+}
+
+// ---------------- Notification mutations ----------------
+
+export function useMarkNotificationRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: number) => notificationsApi.markRead(id),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["notifications"] }),
+  });
+}
+
+export function useMarkAllNotificationsRead() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: () => notificationsApi.markAllRead(),
+    onSuccess: () => void qc.invalidateQueries({ queryKey: ["notifications"] }),
   });
 }

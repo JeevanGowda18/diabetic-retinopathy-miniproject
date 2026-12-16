@@ -263,6 +263,7 @@ export const patientsApi = {
   update: (id: number, data: any) => api.put<ApiResp<any>>(`/patients/${id}`, data),
   remove: (id: number) => api.delete<ApiResp<any>>(`/patients/${id}`),
   history: (id: number) => api.get<ApiResp<any>>(`/patients/${id}/screenings`),
+  screeningHistory: (id: number) => api.get<ApiResp<any>>(`/patients/${id}/history`),
   doctors: () => api.get<ApiResp<any>>("/patients/doctors"),
 };
 
@@ -286,6 +287,29 @@ export const screeningsApi = {
   referral: (id: number) => api.post<ApiResp<any>>(`/screenings/${id}/referral`, {}),
 };
 
+// ---------------- Doctor review (Stage 4) ----------------
+export type ReviewDecision = "confirmed" | "modified" | "rejected" | "recapture_required";
+
+export const reviewApi = {
+  queue: (params: Record<string, unknown> = {}) =>
+    api.get<ApiResp<any>>("/review/queue", { params }),
+  get: (id: number) => api.get<ApiResp<any>>(`/review/${id}`),
+  start: (id: number) => api.post<ApiResp<any>>(`/review/${id}/start`, {}),
+  submit: (id: number, data: any) => api.post<ApiResp<any>>(`/review/${id}/submit`, data),
+  guidance: (id: number) => api.get<ApiResp<any>>(`/review/${id}/guidance`),
+  saveGuidance: (id: number, data: any) => api.post<ApiResp<any>>(`/review/${id}/guidance`, data),
+  history: (id: number) => api.get<ApiResp<any>>(`/review/${id}/history`),
+};
+
+// ---------------- Patient guidance / education (Section 10) ----------------
+export const guidanceApi = {
+  content: () => api.get<ApiResp<any>>("/guidance/content"),
+  forScreening: (id: number) => api.get<ApiResp<any>>(`/guidance/${id}`),
+  patientSummary: (id: number) => api.get<ApiResp<any>>(`/guidance/${id}/patient-summary`),
+  record: (id: number) => api.get<ApiResp<any>>(`/guidance/${id}/record`),
+  saveRecord: (id: number, data: any) => api.post<ApiResp<any>>(`/guidance/${id}/record`, data),
+};
+
 // ---------------- Reports ----------------
 export const reportsApi = {
   generate: (screeningId: number) => api.post<ApiResp<any>>("/reports/generate", { screeningId }),
@@ -294,6 +318,15 @@ export const reportsApi = {
   emailLogs: (params: Record<string, unknown> = {}) => api.get<ApiResp<any>>("/reports/email-logs", { params }),
   download: (id: number) => `/api/reports/${id}/download`,
   preview: (id: number) => `/api/reports/${id}/preview`,
+};
+
+// ---------------- Notifications ----------------
+export const notificationsApi = {
+  list: (params: Record<string, unknown> = {}) =>
+    api.get<ApiResp<any>>("/notifications", { params }),
+  unreadCount: () => api.get<ApiResp<any>>("/notifications/unread-count"),
+  markRead: (id: number) => api.post<ApiResp<any>>(`/notifications/${id}/read`, {}),
+  markAllRead: () => api.post<ApiResp<any>>("/notifications/read-all", {}),
 };
 
 // ---------------- Admin / system ----------------

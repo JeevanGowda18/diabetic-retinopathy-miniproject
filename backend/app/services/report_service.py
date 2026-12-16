@@ -59,6 +59,31 @@ DR_STAGE_COLORS = {
     4: colors.Color(0.85, 0.18, 0.25),   # red — proliferative
 }
 
+# ---------------------------------------------------------------------------
+# Stage 4 — review status presentation
+#
+# The same six labels are used in the patient record, the screening history
+# and every report section, so a reviewer never sees two different names for
+# the same state.
+# ---------------------------------------------------------------------------
+REVIEW_STATUS_LABELS = {
+    "pending": "Pending Doctor Review",
+    "in_progress": "Under Review",
+    "confirmed": "Confirmed by Doctor",
+    "modified": "Modified by Doctor",
+    "rejected": "Rejected by Doctor",
+    "recapture_required": "Recapture Required",
+}
+
+REVIEW_STATUS_COLORS = {
+    "pending": colors.Color(0.85, 0.60, 0.10),
+    "in_progress": colors.Color(0.31, 0.55, 0.86),
+    "confirmed": TEAL,
+    "modified": colors.Color(0.55, 0.40, 0.86),
+    "rejected": colors.Color(0.80, 0.20, 0.24),
+    "recapture_required": colors.Color(0.90, 0.45, 0.10),
+}
+
 DR_STAGE_DESCRIPTIONS = {
     0: "No signs of diabetic retinopathy were identified by the AI model.",
     1: "The image may show early changes associated with diabetic retinopathy.",
@@ -123,9 +148,29 @@ LABELS = {
     "clinical_observations": "Clinical Observations",
     "doctor_confirmed": "Doctor-Confirmed Assessment",
     "doctor_recommendations": "Doctor Recommendations",
+    "review_notes": "Review Notes",
+    "doctor_grade": "Doctor-Assigned DR Grade",
+    "ai_predicted_grade": "AI Screening Result",
+    "treatment_guidance": "Approved Treatment Guidance",
+    "follow_up_instructions": "Follow-Up Instructions",
+    "follow_up_date": "Follow-Up Date",
+    "referral_recommended": "Referral Recommended",
+    "referral_notes": "Referral Notes",
+    "treatment_plan": "Treatment Plan",
+    "recommended_next_steps": "Recommended Next Steps",
+    "clinical_assessment": "Clinical Assessment",
+    "guidance_approved_by": "Guidance Approved By",
+    "guidance_approved_at": "Guidance Approved At",
+    "staff_guidance": "Patient Guidance Record",
+    "staff_explained": "Explained By Staff Member",
+    "staff_explained_at": "Explanation Recorded At",
+    "staff_checklist": "Guidance Checklist",
     # Value placeholders
     "not_available": "—",
     "not_yet_reviewed": "Not yet reviewed",
+    "no_record": "Not recorded",
+    "yes": "Yes",
+    "no": "No",
     # Generic
     "generated": "Generated",
     "page": "Page",
@@ -315,11 +360,16 @@ class ProbabilityBar(Flowable):
 
 
 def _kv_table(rows, styles, label_w=1.7 * inch, value_w=None):
-    """Build a two-column key/value table where every cell is a Paragraph."""
+    """Build a two-column key/value table where every cell is a Paragraph.
+
+    ``None`` values are rendered as the "not available" placeholder instead of
+    crashing ReportLab — a missing field must never break a clinical report.
+    """
     if value_w is None:
         value_w = CONTENT_WIDTH - label_w
     data = [
-        [Paragraph(k, styles["label"]), Paragraph(v, styles["value"])]
+        [Paragraph(str(k), styles["label"]),
+         Paragraph(str(v) if v is not None else LABELS["not_available"], styles["value"])]
         for k, v in rows
     ]
     t = Table(data, colWidths=[label_w, value_w], hAlign="LEFT")
@@ -340,7 +390,8 @@ def _kv_table(rows, styles, label_w=1.7 * inch, value_w=None):
 # ---------------------------------------------------------------------------
 
 
-def build_report_flowables(screening, prediction, patient, doctor_review=None, st=None):
+def build_report_flowables(screening, prediction, patient, doctor_review=None, st=None,
+                           treatment_guidance=None, guidance_record=None):
     """Build the list of platypus flowables for the report."""
     from datetime import datetime
 
@@ -523,11 +574,17 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
     flow.append(Spacer(0, 10))
 
     # ===== Model Information =====
+    # Every value is coerced to a string: a prediction row with a null
+    # device/version must never crash the report.
     model_rows = [
-        (LABELS["model_name"], prediction.model_arch if prediction else Config.MODEL_ARCH),
-        (LABELS["model_version"], prediction.model_version if prediction else "dr-lightweight-cnn-v1"),
-        (LABELS["model_architecture"], prediction.model_arch if prediction else Config.MODEL_ARCH),
-        (LABELS["processing_device"], prediction.device if prediction else "cpu"),
+        (LABELS["model_name"],
+         (prediction.model_arch or Config.MODEL_ARCH) if prediction else Config.MODEL_ARCH),
+        (LABELS["model_version"],
+         (prediction.model_version or "dr-lightweight-cnn-v1") if prediction else "dr-lightweight-cnn-v1"),
+        (LABELS["model_architecture"],
+         (prediction.model_arch or Config.MODEL_ARCH) if prediction else Config.MODEL_ARCH),
+        (LABELS["processing_device"],
+         (prediction.device or "cpu") if prediction else "cpu"),
         (LABELS["confidence"], f"{prediction.confidence * 100:.1f}%"
          if prediction and prediction.confidence else "N/A"),
     ]
@@ -538,25 +595,43 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
     flow.append(Spacer(0, 10))
 
     # ===== Doctor Review =====
+    # Stage 4: the review section always states the review status, the
+    # authenticated reviewing doctor and the review date. A doctor-confirmed
+    # assessment and approved guidance are only printed when they actually
+    # exist — nothing is ever inferred or fabricated.
     review_block = [Paragraph(LABELS["review_section"], s["section_h1"])]
+
+    screening_review_status = (getattr(screening, "review_status", None) or "pending").lower()
     if doctor_review:
-        raw_status = (doctor_review.status or "pending").lower()
+        raw_status = (doctor_review.status or screening_review_status or "pending").lower()
+        status_label = REVIEW_STATUS_LABELS.get(raw_status, LABELS["not_yet_reviewed"])
+        status_color = REVIEW_STATUS_COLORS.get(raw_status, colors.Color(0.85, 0.60, 0.10))
+
         if raw_status == "confirmed":
-            status_label = "Confirmed by doctor"
-            status_color = TEAL
             assessment_text = (
                 "A doctor reviewed this screening and confirmed the AI screening result."
             )
+        elif raw_status == "modified":
+            assessment_text = (
+                "A doctor reviewed this screening and modified the clinical assessment. "
+                "The doctor-assigned grade below supersedes the AI screening grade."
+            )
         elif raw_status == "rejected":
-            status_label = "Rejected by doctor"
-            status_color = colors.Color(0.80, 0.20, 0.24)
             assessment_text = (
                 "A doctor reviewed this screening and did not confirm the AI screening result. "
                 "Clinical assessment is required before any conclusion is drawn."
             )
+        elif raw_status == "recapture_required":
+            assessment_text = (
+                "A doctor reviewed this screening and determined that the image must be "
+                "recaptured before a clinical conclusion can be made."
+            )
+        elif raw_status == "in_progress":
+            assessment_text = (
+                "A doctor has opened this review and it is still in progress. No clinical "
+                "conclusion has been recorded yet."
+            )
         else:
-            status_label = LABELS["not_yet_reviewed"]
-            status_color = colors.Color(0.85, 0.60, 0.10)
             assessment_text = (
                 "This screening has been submitted for doctor review and is awaiting "
                 "a decision."
@@ -568,14 +643,29 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
             s["body"],
         ))
         review_block.append(Spacer(0, 4))
+
+        doctor_name = (
+            doctor_review.doctor.name if getattr(doctor_review, "doctor", None)
+            else f"Doctor #{doctor_review.doctor_id}"
+        )
+        decided_at = (
+            getattr(doctor_review, "decided_at", None)
+            or getattr(doctor_review, "updated_at", None)
+        )
         review_rows = [
-            (LABELS["review_doctor"],
-             doctor_review.doctor.name if getattr(doctor_review, "doctor", None)
-             else f"Doctor #{doctor_review.doctor_id}"),
+            (LABELS["review_doctor"], doctor_name),
             (LABELS["reviewed_at"],
-             doctor_review.updated_at.strftime("%B %d, %Y at %I:%M %p")
-             if getattr(doctor_review, "updated_at", None) else LABELS["not_available"]),
+             decided_at.strftime("%B %d, %Y at %I:%M %p") if decided_at else LABELS["not_available"]),
+            (LABELS["ai_predicted_grade"],
+             (f"{prediction.class_label} "
+              f"({prediction.confidence * 100:.1f}% confidence)")
+             if prediction else LABELS["not_available"]),
         ]
+        if getattr(doctor_review, "doctor_grade_label", None):
+            review_rows.append(
+                (LABELS["doctor_grade"],
+                 f"Grade {doctor_review.doctor_grade} — {doctor_review.doctor_grade_label}")
+            )
         review_block.append(_kv_table(review_rows, s))
 
         review_block.append(Spacer(0, 6))
@@ -584,12 +674,34 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
             s["body_small"],
         ))
 
+        if getattr(doctor_review, "clinical_assessment", None):
+            review_block.append(Spacer(0, 6))
+            review_block.append(Paragraph(f'<b>{LABELS["clinical_assessment"]}:</b>', s["body_small"]))
+            for line in str(doctor_review.clinical_assessment).splitlines():
+                if line.strip():
+                    review_block.append(Paragraph(line.strip(), s["body"]))
+
         if doctor_review.observations:
             review_block.append(Spacer(0, 6))
             review_block.append(Paragraph(f'<b>{LABELS["clinical_observations"]}:</b>', s["body_small"]))
             for line in str(doctor_review.observations).splitlines():
                 if line.strip():
                     review_block.append(Paragraph(line.strip(), s["body"]))
+
+        if getattr(doctor_review, "review_notes", None):
+            review_block.append(Spacer(0, 6))
+            review_block.append(Paragraph(f'<b>{LABELS["review_notes"]}:</b>', s["body_small"]))
+            for line in str(doctor_review.review_notes).splitlines():
+                if line.strip():
+                    review_block.append(Paragraph(line.strip(), s["body"]))
+
+        if getattr(doctor_review, "recapture_reason", None):
+            review_block.append(Spacer(0, 6))
+            review_block.append(Paragraph(
+                f'<b>Reason for recapture:</b> {doctor_review.recapture_reason}',
+                s["body"],
+            ))
+
         if getattr(doctor_review, "referral_initiated", False):
             review_block.append(Spacer(0, 6))
             review_block.append(Paragraph(
@@ -598,6 +710,13 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
                 s["body"],
             ))
     else:
+        review_block.append(Paragraph(
+            f'<b>{LABELS["review_status"]}:</b> '
+            f'<font color="{REVIEW_STATUS_COLORS["pending"].hexval()}">'
+            f'{REVIEW_STATUS_LABELS["pending"]}</font>',
+            s["body"],
+        ))
+        review_block.append(Spacer(0, 4))
         review_block.append(Paragraph(
             f'<b>{LABELS["review_pending"]}</b>', s["body"]))
         review_block.append(Spacer(0, 4))
@@ -608,6 +727,79 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
         ))
     flow.append(KeepTogether(review_block))
     flow.append(Spacer(0, 10))
+
+    # ===== Approved Treatment Guidance (Stage 4) =====
+    # Printed only when a doctor explicitly saved and approved it. The AI
+    # result never contributes a single word to this block.
+    if treatment_guidance is not None:
+        guidance_block = [Paragraph(LABELS["treatment_guidance"], s["section_h1"])]
+        guidance_rows = [
+            (LABELS["guidance_approved_by"],
+             (treatment_guidance.approver.name if getattr(treatment_guidance, "approver", None)
+              else (treatment_guidance.doctor.name if getattr(treatment_guidance, "doctor", None)
+                    else LABELS["not_available"]))),
+            (LABELS["guidance_approved_at"],
+             treatment_guidance.approved_at.strftime("%B %d, %Y at %I:%M %p")
+             if getattr(treatment_guidance, "approved_at", None) else LABELS["not_available"]),
+        ]
+        if getattr(treatment_guidance, "follow_up_date", None):
+            guidance_rows.append(
+                (LABELS["follow_up_date"], treatment_guidance.follow_up_date.strftime("%B %d, %Y")))
+        guidance_rows.append(
+            (LABELS["referral_recommended"],
+             LABELS["yes"] if getattr(treatment_guidance, "referral_recommended", False) else LABELS["no"]))
+        guidance_block.append(_kv_table(guidance_rows, s))
+
+        guidance_fields = (
+            ("clinical_assessment", LABELS["clinical_assessment"]),
+            ("recommended_next_steps", LABELS["recommended_next_steps"]),
+            ("follow_up_instructions", LABELS["follow_up_instructions"]),
+            ("referral_notes", LABELS["referral_notes"]),
+            ("treatment_plan", LABELS["treatment_plan"]),
+        )
+        for attr, label in guidance_fields:
+            value = getattr(treatment_guidance, attr, None)
+            if not value:
+                continue
+            guidance_block.append(Spacer(0, 6))
+            guidance_block.append(Paragraph(f'<b>{label}:</b>', s["body_small"]))
+            for line in str(value).splitlines():
+                if line.strip():
+                    guidance_block.append(Paragraph(line.strip(), s["body"]))
+        flow.append(KeepTogether(guidance_block))
+        flow.append(Spacer(0, 10))
+
+    # ===== Patient Guidance Record (Section 10) =====
+    # Only what was actually recorded — never an assumed acknowledgement.
+    if guidance_record is not None:
+        record_block = [Paragraph(LABELS["staff_guidance"], s["section_h1"])]
+        record_rows = [
+            (LABELS["staff_explained"],
+             (guidance_record.staff.name if getattr(guidance_record, "staff", None)
+              else LABELS["not_available"])),
+            (LABELS["staff_explained_at"],
+             guidance_record.updated_at.strftime("%B %d, %Y at %I:%M %p")
+             if getattr(guidance_record, "updated_at", None) else LABELS["not_available"]),
+            (LABELS["staff_checklist"],
+             "Pre-screening: {pre}; Procedure: {proc}; Post-screening: {post}; "
+             "Patient acknowledgement recorded: {ack}".format(
+                 pre=LABELS["yes"] if guidance_record.pre_screening_explained else LABELS["no"],
+                 proc=LABELS["yes"] if guidance_record.procedure_explained else LABELS["no"],
+                 post=LABELS["yes"] if guidance_record.post_screening_explained else LABELS["no"],
+                 ack=LABELS["yes"] if guidance_record.patient_acknowledged else LABELS["no"],
+             )),
+        ]
+        if getattr(guidance_record, "language_explained", None):
+            record_rows.append(("Language Used", guidance_record.language_explained))
+        record_block.append(_kv_table(record_rows, s))
+        if getattr(guidance_record, "notes", None):
+            record_block.append(Spacer(0, 6))
+            record_block.append(Paragraph(f'<b>Staff Notes:</b>', s["body_small"]))
+            for line in str(guidance_record.notes).splitlines():
+                if line.strip():
+                    record_block.append(Paragraph(line.strip(), s["body"]))
+        flow.append(KeepTogether(record_block))
+        flow.append(Spacer(0, 10))
 
     # ===== Disclaimer =====
     flow.append(KeepTogether([
@@ -624,12 +816,19 @@ def build_report_flowables(screening, prediction, patient, doctor_review=None, s
 
 
 def generate_report(screening: Screening, doctor_review=None) -> Report:
-    """Generate a new unique PDF report and persist the Report row."""
+    """Generate a new unique PDF report and persist the Report row.
+
+    The doctor-review section always reflects the *actual* state of the
+    screening: when no review exists the report says "Pending Doctor Review",
+    and approved guidance is printed only when a doctor really saved it.
+    """
     import functools
     from datetime import datetime, timezone
 
     prediction = screening.prediction
     patient = screening.patient
+    treatment_guidance = getattr(screening, "treatment_guidance", None)
+    guidance_record = getattr(screening, "guidance_record", None)
 
     report_id = generate_id("R")
     out_folder = Path(Config.REPORT_FOLDER)
@@ -638,7 +837,9 @@ def generate_report(screening: Screening, doctor_review=None) -> Report:
 
     st = build_styles()
     flow = build_report_flowables(screening, prediction, patient,
-                                  doctor_review=doctor_review, st=st)
+                                  doctor_review=doctor_review, st=st,
+                                  treatment_guidance=treatment_guidance,
+                                  guidance_record=guidance_record)
 
     generated_at = datetime.now(timezone.utc)
 
@@ -657,7 +858,9 @@ def generate_report(screening: Screening, doctor_review=None) -> Report:
 
     # Pass 2: real build with header/footer decorations.
     flow = build_report_flowables(screening, prediction, patient,
-                                  doctor_review=doctor_review, st=st)
+                                  doctor_review=doctor_review, st=st,
+                                  treatment_guidance=treatment_guidance,
+                                  guidance_record=guidance_record)
     doc = SimpleDocTemplate(
         str(output_path), pagesize=PAGE_SIZE,
         leftMargin=MARGIN, rightMargin=MARGIN, topMargin=66, bottomMargin=52,
@@ -678,6 +881,11 @@ def generate_report(screening: Screening, doctor_review=None) -> Report:
         file_size=file_size,
         version=1,
         generated_at=generated_at,
+        # The report reflects the real review state — never a fabricated one.
+        reviewed_by=(doctor_review.doctor_id if doctor_review else None),
+        reviewed_at=(getattr(doctor_review, "decided_at", None)
+                     or getattr(doctor_review, "updated_at", None)
+                     if doctor_review else None),
     )
     db.session.add(report)
     db.session.commit()

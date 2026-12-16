@@ -2,7 +2,7 @@
 import enum
 from datetime import datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, Integer, String, Text, Float, Index
+from sqlalchemy import Boolean, Date, DateTime, Integer, String, Text, Float, Index
 
 from app.db import db
 
@@ -18,10 +18,37 @@ class RoleEnum(enum.Enum):
 
 
 class ReviewStatus(enum.Enum):
-    PENDING = "pending"
-    IN_PROGRESS = "in_progress"
-    CONFIRMED = "confirmed"
-    REJECTED = "rejected"
+    """Doctor-in-the-loop workflow states for a screening.
+
+    Stage 4 adds two states to the original three. Existing rows keep their
+    stored values ("pending", "confirmed", "rejected") — nothing is rewritten.
+    """
+
+    PENDING = "pending"                # Pending Doctor Review
+    IN_PROGRESS = "in_progress"        # Under Review
+    CONFIRMED = "confirmed"            # Confirmed by a doctor
+    MODIFIED = "modified"              # Modified by Doctor (doctor grade differs)
+    REJECTED = "rejected"              # Rejected by a doctor
+    RECAPTURE = "recapture_required"   # Recapture Required
+
+
+#: Every review status the application accepts, in workflow order.
+REVIEW_STATUSES = (
+    ReviewStatus.PENDING.value,
+    ReviewStatus.IN_PROGRESS.value,
+    ReviewStatus.CONFIRMED.value,
+    ReviewStatus.MODIFIED.value,
+    ReviewStatus.REJECTED.value,
+    ReviewStatus.RECAPTURE.value,
+)
+
+#: Statuses that mean a doctor has actually acted on the screening.
+DECIDED_REVIEW_STATUSES = (
+    ReviewStatus.CONFIRMED.value,
+    ReviewStatus.MODIFIED.value,
+    ReviewStatus.REJECTED.value,
+    ReviewStatus.RECAPTURE.value,
+)
 
 
 class ImageQualityStatus(enum.Enum):
@@ -141,6 +168,10 @@ class Screening(db.Model):
     # AI prediction
     prediction_id = db.Column(Integer, db.ForeignKey("predictions.id"), nullable=True, unique=True)
     gradcam_path = db.Column(Text, nullable=True)
+    # Display-only enhanced (CLAHE + denoise) preview. Never used for grading —
+    # it is regenerated lazily from the stored original using the same
+    # preprocessing helpers the model sees. NULL means "not generated yet".
+    enhanced_image_path = db.Column(Text, nullable=True)
 
     # Doctor review
     review_status = db.Column(String(30), default=ReviewStatus.PENDING.value, nullable=False, index=True)
@@ -158,11 +189,24 @@ class Screening(db.Model):
     patient = db.relationship("Patient", back_populates="screenings")
     prediction = db.relationship("Prediction", back_populates="screening")
     doctor_reviews = db.relationship("DoctorReview", back_populates="screening")
+    treatment_guidance = db.relationship(
+        "TreatmentGuidance", back_populates="screening", uselist=False,
+    )
+    guidance_record = db.relationship(
+        "GuidanceRecord", back_populates="screening", uselist=False,
+    )
     uploaded_by_user = db.relationship("User", foreign_keys=[uploaded_by], lazy="joined")
 
     @property
     def is_reviewed(self):
-        return self.review_status == ReviewStatus.CONFIRMED.value
+        return self.review_status in DECIDED_REVIEW_STATUSES
+
+    @property
+    def latest_review(self):
+        """The most recently updated doctor review for this screening."""
+        if not self.doctor_reviews:
+            return None
+        return max(self.doctor_reviews, key=lambda r: (r.updated_at or r.created_at or r.id))
 
     def to_dict(self, include_image_path=True):
         from pathlib import PurePath
@@ -172,7 +216,12 @@ class Screening(db.Model):
         gradcam_url = None
         if include_image_path and self.gradcam_path:
             gradcam_url = f"/static/gradcam/{PurePath(self.gradcam_path).name}"
+        enhanced_url = None
+        if include_image_path and self.enhanced_image_path:
+            enhanced_url = f"/static/enhanced/{PurePath(self.enhanced_image_path).name}"
         pred = self.prediction
+        guidance = self.treatment_guidance
+        record = self.guidance_record
         d = {
             "id": self.id,
             "screeningId": self.screening_id,
@@ -190,6 +239,8 @@ class Screening(db.Model):
             "imageHeight": self.image_height,
             "gradcamPath": gradcam_url,
             "hasGradcam": bool(self.gradcam_path),
+            "enhancedImageUrl": enhanced_url,
+            "hasEnhancedImage": bool(self.enhanced_image_path),
             "prediction": {
                 "predictedClass": pred.predicted_class,
                 "classLabel": pred.class_label,
@@ -197,6 +248,8 @@ class Screening(db.Model):
             } if pred else None,
             "doctorNotes": self.doctor_notes,
             "reviews": [r.to_dict() for r in self.doctor_reviews],
+            "treatmentGuidance": guidance.to_dict() if guidance else None,
+            "guidanceRecord": record.to_dict() if record else None,
         }
         return d
 
@@ -316,6 +369,25 @@ class DoctorReview(db.Model):
     created_at = db.Column(DateTime(timezone=True), default=utcnow, nullable=False)
     updated_at = db.Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
+    # ---- Stage 4: doctor-in-the-loop workflow fields ----
+    # The doctor's own clinical assessment. Never auto-generated from the AI
+    # prediction — it is only ever written by an authenticated doctor.
+    clinical_assessment = db.Column(Text, nullable=True)
+    # The DR grade the doctor assigned. Equals the AI grade when the doctor
+    # confirmed the AI result, differs when the doctor modified it.
+    doctor_grade = db.Column(Integer, nullable=True)
+    doctor_grade_label = db.Column(String(50), nullable=True)
+    # True only when the doctor explicitly confirmed the AI-predicted grade.
+    ai_grade_confirmed = db.Column(Boolean, default=False)
+    # Free-text review notes (in addition to `observations`).
+    review_notes = db.Column(Text, nullable=True)
+    # Why the image must be captured again.
+    recapture_reason = db.Column(Text, nullable=True)
+    # When the doctor opened the review (status -> Under Review).
+    started_review_at = db.Column(DateTime(timezone=True), nullable=True)
+    # When the doctor submitted a final decision.
+    decided_at = db.Column(DateTime(timezone=True), nullable=True)
+
     screening = db.relationship("Screening", back_populates="doctor_reviews")
     doctor = db.relationship("User", foreign_keys=[doctor_id], back_populates="doctor_reviews")
 
@@ -334,7 +406,217 @@ class DoctorReview(db.Model):
             "referralInitiated": bool(self.referral_initiated),
             "referralRecordedBy": self.referral_recorded_by,
             "referralDate": self.referral_date.isoformat() if self.referral_date else None,
+            "clinicalAssessment": self.clinical_assessment,
+            "doctorGrade": self.doctor_grade,
+            "doctorGradeLabel": self.doctor_grade_label,
+            "aiGradeConfirmed": bool(self.ai_grade_confirmed),
+            "reviewNotes": self.review_notes,
+            "recaptureReason": self.recapture_reason,
+            "startedReviewAt": self.started_review_at.isoformat() if self.started_review_at else None,
+            "decidedAt": self.decided_at.isoformat() if self.decided_at else None,
+            "createdAt": self.created_at.isoformat() if self.created_at else None,
+            "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
         }
+
+
+class TreatmentGuidance(db.Model):
+    """Doctor-authored treatment guidance for a screening.
+
+    There is exactly one row per screening. It is created *only* when an
+    authenticated doctor explicitly saves guidance — nothing is auto-populated
+    and no medication or treatment is ever derived from an AI prediction.
+    """
+
+    __tablename__ = "treatment_guidance"
+    id = db.Column(Integer, primary_key=True, autoincrement=True)
+    screening_id = db.Column(Integer, db.ForeignKey("screenings.id"), nullable=False, unique=True, index=True)
+    doctor_id = db.Column(Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+
+    clinical_assessment = db.Column(Text, nullable=True)
+    recommended_next_steps = db.Column(Text, nullable=True)
+    follow_up_instructions = db.Column(Text, nullable=True)
+    referral_recommended = db.Column(Boolean, default=False, nullable=False)
+    referral_notes = db.Column(Text, nullable=True)
+    follow_up_date = db.Column(db.Date, nullable=True)
+    treatment_plan = db.Column(Text, nullable=True)
+
+    # The doctor who approved this guidance.
+    approved_by = db.Column(Integer, db.ForeignKey("users.id"), nullable=True)
+    approved_at = db.Column(DateTime(timezone=True), nullable=True)
+
+    created_at = db.Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at = db.Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    screening = db.relationship("Screening", back_populates="treatment_guidance")
+    doctor = db.relationship("User", foreign_keys=[doctor_id])
+    approver = db.relationship("User", foreign_keys=[approved_by])
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "screeningId": self.screening_id,
+            "doctorId": self.doctor_id,
+            "doctorName": self.doctor.name if self.doctor else None,
+            "clinicalAssessment": self.clinical_assessment,
+            "recommendedNextSteps": self.recommended_next_steps,
+            "followUpInstructions": self.follow_up_instructions,
+            "referralRecommended": bool(self.referral_recommended),
+            "referralNotes": self.referral_notes,
+            "followUpDate": self.follow_up_date.isoformat() if self.follow_up_date else None,
+            "treatmentPlan": self.treatment_plan,
+            "approvedBy": self.approved_by,
+            "approvedByName": self.approver.name if self.approver else None,
+            "approvedAt": self.approved_at.isoformat() if self.approved_at else None,
+            "createdAt": self.created_at.isoformat() if self.created_at else None,
+            "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class GuidanceRecord(db.Model):
+    """Staff explanation record for one screening session.
+
+    Records that the patient-preparation, procedure and post-screening
+    guidance were actually explained by an authenticated staff member.
+    Nothing is marked as explained automatically — the staff member has to
+    tick each item explicitly.
+    """
+
+    __tablename__ = "guidance_records"
+    id = db.Column(Integer, primary_key=True, autoincrement=True)
+    screening_id = db.Column(Integer, db.ForeignKey("screenings.id"), nullable=False, unique=True, index=True)
+    staff_id = db.Column(Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+
+    pre_screening_explained = db.Column(Boolean, default=False, nullable=False)
+    procedure_explained = db.Column(Boolean, default=False, nullable=False)
+    post_screening_explained = db.Column(Boolean, default=False, nullable=False)
+    # Only true when the acknowledgement was actually recorded.
+    patient_acknowledged = db.Column(Boolean, default=False, nullable=False)
+    patient_acknowledgement_note = db.Column(Text, nullable=True)
+    # The language the instructions were explained in.
+    language_explained = db.Column(String(10), nullable=True)
+    notes = db.Column(Text, nullable=True)
+
+    created_at = db.Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at = db.Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    screening = db.relationship("Screening", back_populates="guidance_record")
+    staff = db.relationship("User", foreign_keys=[staff_id])
+
+    def to_dict(self):
+        return {
+            "id": self.id,
+            "screeningId": self.screening_id,
+            "staffId": self.staff_id,
+            "staffName": self.staff.name if self.staff else None,
+            "preScreeningExplained": bool(self.pre_screening_explained),
+            "procedureExplained": bool(self.procedure_explained),
+            "postScreeningExplained": bool(self.post_screening_explained),
+            "patientAcknowledged": bool(self.patient_acknowledged),
+            "patientAcknowledgementNote": self.patient_acknowledgement_note,
+            "languageExplained": self.language_explained,
+            "notes": self.notes,
+            "createdAt": self.created_at.isoformat() if self.created_at else None,
+            "updatedAt": self.updated_at.isoformat() if self.updated_at else None,
+        }
+
+
+class Notification(db.Model):
+    """A screening event notification shown in the notification bell.
+
+    Notifications are *events*, not per-user copies. ``target_user_id`` and
+    ``target_role`` decide who can see the event:
+
+      * ``target_user_id`` set  -> only that user sees it,
+      * ``target_role`` set     -> every user with that role sees it,
+      * both NULL               -> every authenticated user sees it.
+
+    The read state is stored separately in :class:`NotificationRead` so that a
+    role-wide notification can be read by one user without being marked as
+    read for everybody else.
+
+    ``dedupe_key`` is unique: the same event is never stored twice.
+    """
+
+    __tablename__ = "notifications"
+
+    #: Event types (kept short and stable — the UI maps them to labels).
+    TYPE_SCREENING_COMPLETED = "screening_completed"
+    TYPE_PENDING_DOCTOR_REVIEW = "pending_doctor_review"
+    TYPE_DOCTOR_APPROVAL = "doctor_approval"
+    TYPE_FLAGGED_FOR_REVIEW = "flagged_for_review"
+
+    id = db.Column(Integer, primary_key=True, autoincrement=True)
+    type = db.Column(String(50), nullable=False, index=True)
+    title = db.Column(String(200), nullable=False)
+    description = db.Column(Text, nullable=True)
+
+    # The screening / patient the notification points at.
+    screening_id = db.Column(Integer, db.ForeignKey("screenings.id"), nullable=True, index=True)
+    patient_id = db.Column(Integer, db.ForeignKey("patients.id"), nullable=True, index=True)
+    # In-app route the notification navigates to.
+    link = db.Column(String(255), nullable=True)
+
+    # Audience
+    target_user_id = db.Column(Integer, db.ForeignKey("users.id"), nullable=True, index=True)
+    target_role = db.Column(String(30), nullable=True, index=True)
+
+    # Who caused the event (e.g. the doctor who approved the result).
+    actor_name = db.Column(String(200), nullable=True)
+
+    # Unique per (event, audience) so an event is never duplicated.
+    dedupe_key = db.Column(String(180), nullable=False, unique=True, index=True)
+
+    created_at = db.Column(DateTime(timezone=True), default=utcnow, nullable=False, index=True)
+
+    screening = db.relationship("Screening")
+    patient = db.relationship("Patient")
+
+    # Sync fields for offline-first support
+    sync_status = db.Column(String(20), default="synced", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
+    synced_at = db.Column(DateTime(timezone=True), nullable=True)
+    sync_error = db.Column(Text, nullable=True)
+    version = db.Column(Integer, default=1, nullable=False)  # for conflict detection
+    remote_id = db.Column(String(100), nullable=True, index=True)  # remote system ID
+
+    def to_dict(self, is_read: bool = False):
+        return {
+            "id": self.id,
+            "type": self.type,
+            "title": self.title,
+            "description": self.description,
+            "screeningId": self.screening_id,
+            "screeningCode": self.screening.screening_id if self.screening else None,
+            "patientId": self.patient_id,
+            "patientCode": self.patient.patient_id if self.patient else None,
+            "link": self.link,
+            "actorName": self.actor_name,
+            "isRead": bool(is_read),
+            "createdAt": self.created_at.isoformat() if self.created_at else None,
+            # Offline-first sync fields
+            "syncStatus": self.sync_status,
+            "syncedAt": self.synced_at.isoformat() if self.synced_at else None,
+            "syncError": self.sync_error,
+            "version": self.version,
+            "remoteId": self.remote_id,
+        }
+
+
+class NotificationRead(db.Model):
+    """Records that one user has read one notification."""
+
+    __tablename__ = "notification_reads"
+
+    id = db.Column(Integer, primary_key=True, autoincrement=True)
+    notification_id = db.Column(Integer, db.ForeignKey("notifications.id"), nullable=False, index=True)
+    user_id = db.Column(Integer, db.ForeignKey("users.id"), nullable=False, index=True)
+    read_at = db.Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    notification = db.relationship("Notification")
+    user = db.relationship("User")
+
+    __table_args__ = (
+        db.UniqueConstraint("notification_id", "user_id", name="uq_notification_read"),
+    )
 
 
 class EmailLog(db.Model):

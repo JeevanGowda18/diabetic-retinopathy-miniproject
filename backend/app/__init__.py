@@ -38,6 +38,9 @@ def create_app(config_name=None, register_cli=True):
     from app.api.health import bp as health_bp
     from app.api.languages import bp as languages_bp
     from app.api.sync import bp as sync_bp
+    from app.api.review import bp as review_bp
+    from app.api.guidance import bp as guidance_bp
+    from app.api.notifications import bp as notifications_bp
 
     app.register_blueprint(auth_bp, url_prefix="/api/auth")
     app.register_blueprint(patients_bp, url_prefix="/api/patients")
@@ -47,6 +50,9 @@ def create_app(config_name=None, register_cli=True):
     app.register_blueprint(health_bp, url_prefix="/api/health")
     app.register_blueprint(languages_bp, url_prefix="/api")
     app.register_blueprint(sync_bp, url_prefix="/api/sync")
+    app.register_blueprint(review_bp, url_prefix="/api/review")
+    app.register_blueprint(guidance_bp, url_prefix="/api/guidance")
+    app.register_blueprint(notifications_bp, url_prefix="/api/notifications")
 
     # ---- CORS: allow the frontend origin
     _setup_cors(app)

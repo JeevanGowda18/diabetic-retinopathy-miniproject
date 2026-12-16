@@ -13,6 +13,7 @@ bp = Blueprint("static_views", __name__)
 FOLDERS = {
     "uploads": Config.UPLOAD_FOLDER,
     "gradcam": Config.GRADCAM_FOLDER,
+    "enhanced": Config.ENHANCED_FOLDER,
     "reports": Config.REPORT_FOLDER,
 }
 
@@ -46,6 +47,9 @@ def _make_view(name, folder):
                 patient = record.patient if record else None
             elif name == "gradcam":
                 record = Screening.query.filter(Screening.gradcam_path.endswith(filename)).first()
+                patient = record.patient if record else None
+            elif name == "enhanced":
+                record = Screening.query.filter(Screening.enhanced_image_path.endswith(filename)).first()
                 patient = record.patient if record else None
             else:  # reports
                 record = Report.query.filter_by(file_name=filename).first()

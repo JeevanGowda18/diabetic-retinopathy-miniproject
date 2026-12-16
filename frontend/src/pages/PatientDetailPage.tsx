@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, CalendarDays, FileText, Mail, MapPin, Pencil, Phone, Plus, ScanEye, Stethoscope, UserRound } from "lucide-react";
+import { ArrowLeft, CalendarDays, FileText, History, Mail, MapPin, Pencil, Phone, Plus, ScanEye, Stethoscope, UserRound } from "lucide-react";
 import { useI18n, useClassLabels } from "@/i18n/I18nProvider";
 import { usePatient, usePatientScreenings, useReports, useUpdatePatient } from "@/hooks/useApi";
 import { apiErrorMessage } from "@/api/client";
@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Badge, reviewBadgeVariant } from "@/components/ui/Badge";
+import { reviewStatusLabel } from "@/utils/reviewStatus";
 import { PageLoader } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Modal } from "@/components/ui/Modal";
@@ -87,6 +88,9 @@ export default function PatientDetailPage() {
             <Button variant="secondary" size="sm" icon={<Pencil size={15} />} onClick={() => setEditOpen(true)}>
               {t.patientDetail.editPatient}
             </Button>
+            <Button variant="secondary" size="sm" icon={<History size={15} />} onClick={() => navigate(`/patients/${patient.id}/history`)}>
+              {t.history.openHistory}
+            </Button>
             <Button size="sm" icon={<Plus size={15} />} onClick={() => navigate(`/screenings/new?patientId=${patient.id}`)}>
               {t.patientDetail.startScreening}
             </Button>
@@ -154,9 +158,14 @@ export default function PatientDetailPage() {
           <h3 className="flex items-center gap-2 text-base font-semibold text-white">
             <ScanEye size={17} className="text-[#7ab4f4]" /> {t.patientDetail.screeningHistory}
           </h3>
-          <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={() => navigate(`/screenings/new?patientId=${patient.id}`)}>
-            {t.patients.newScreening}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="ghost" icon={<History size={14} />} onClick={() => navigate(`/patients/${patient.id}/history`)}>
+              {t.history.openHistory}
+            </Button>
+            <Button size="sm" variant="secondary" icon={<Plus size={14} />} onClick={() => navigate(`/screenings/new?patientId=${patient.id}`)}>
+              {t.patients.newScreening}
+            </Button>
+          </div>
         </div>
 
         {historyLoading ? (
@@ -197,7 +206,7 @@ export default function PatientDetailPage() {
                     </td>
                     <td>
                       <Badge variant={reviewBadgeVariant(s.reviewStatus)}>
-                        {s.reviewStatus === "confirmed" ? t.results.confirmed : s.reviewStatus === "rejected" ? t.results.rejected : t.results.pending}
+                        {reviewStatusLabel(t, s.reviewStatus)}
                       </Badge>
                     </td>
                     <td className="text-right">

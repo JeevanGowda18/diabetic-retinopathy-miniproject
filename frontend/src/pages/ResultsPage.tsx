@@ -7,11 +7,13 @@ import {
   CalendarDays,
   CheckCircle2,
   Download,
+  Eye,
   FileText,
   Gauge,
   Languages,
   Mail,
   MessageSquare,
+  RefreshCw,
   ScanEye,
   ShieldCheck,
   Stethoscope,
@@ -42,6 +44,7 @@ import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { GradCamViewer } from "@/components/results/GradCamViewer";
 import { ProbabilityBars } from "@/components/results/ProbabilityBars";
+import { reviewStatusLabel } from "@/utils/reviewStatus";
 import { formatBytes, formatDate, isValidEmail, pct, qualityVariant } from "@/utils/format";
 
 const ConfidenceRing: React.FC<{ value: number; label: string }> = ({ value, label }) => {
@@ -215,12 +218,12 @@ export default function ResultsPage() {
         }
       />
 
-      {/* Review status banner */}
+      {/* Review status banner — the same six states as everywhere else */}
       {screening.reviewStatus === "confirmed" ? (
         <div className="mb-4 flex items-start gap-3 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.07] px-4 py-3">
           <CheckCircle2 size={18} className="mt-0.5 shrink-0 text-emerald-300" />
           <div>
-            <p className="text-sm font-semibold text-emerald-200">{t.results.confirmed}</p>
+            <p className="text-sm font-semibold text-emerald-200">{reviewStatusLabel(t, screening.reviewStatus)}</p>
             {latestReview && (
               <p className="mt-0.5 text-xs text-emerald-200/70">
                 {t.results.reviewedBy}: {latestReview.doctorName ?? `#${latestReview.doctorId}`}
@@ -233,15 +236,45 @@ export default function ResultsPage() {
         <div className="mb-4 flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/[0.07] px-4 py-3">
           <XCircle size={18} className="mt-0.5 shrink-0 text-rose-300" />
           <div>
-            <p className="text-sm font-semibold text-rose-200">{t.results.rejected}</p>
+            <p className="text-sm font-semibold text-rose-200">{reviewStatusLabel(t, screening.reviewStatus)}</p>
             {latestReview?.observations && <p className="mt-0.5 text-xs text-rose-200/70">{latestReview.observations}</p>}
+          </div>
+        </div>
+      ) : screening.reviewStatus === "modified" ? (
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-violet-500/25 bg-violet-500/[0.07] px-4 py-3">
+          <Stethoscope size={18} className="mt-0.5 shrink-0 text-violet-300" />
+          <div>
+            <p className="text-sm font-semibold text-violet-200">{reviewStatusLabel(t, screening.reviewStatus)}</p>
+            {latestReview?.doctorGradeLabel && (
+              <p className="mt-0.5 text-xs text-violet-200/70">
+                {t.review.doctorGrade}: {latestReview.doctorGradeLabel}
+              </p>
+            )}
+          </div>
+        </div>
+      ) : screening.reviewStatus === "recapture_required" ? (
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-rose-500/25 bg-rose-500/[0.07] px-4 py-3">
+          <RefreshCw size={18} className="mt-0.5 shrink-0 text-rose-300" />
+          <div>
+            <p className="text-sm font-semibold text-rose-200">{reviewStatusLabel(t, screening.reviewStatus)}</p>
+            {latestReview?.recaptureReason && (
+              <p className="mt-0.5 text-xs text-rose-200/70">{latestReview.recaptureReason}</p>
+            )}
+          </div>
+        </div>
+      ) : screening.reviewStatus === "in_progress" ? (
+        <div className="mb-4 flex items-start gap-3 rounded-2xl border border-[#4f8cdb]/30 bg-[#264b79]/25 px-4 py-3">
+          <Eye size={18} className="mt-0.5 shrink-0 text-[#7ab4f4]" />
+          <div>
+            <p className="text-sm font-semibold text-[#9ec1ea]">{reviewStatusLabel(t, screening.reviewStatus)}</p>
+            <p className="mt-0.5 text-xs text-slate-400">{t.results.notDiagnosis}</p>
           </div>
         </div>
       ) : (
         <div className="mb-4 flex items-start gap-3 rounded-2xl border border-amber-500/25 bg-amber-500/[0.06] px-4 py-3">
           <AlertTriangle size={18} className="mt-0.5 shrink-0 text-amber-300" />
           <div>
-            <p className="text-sm font-semibold text-amber-200">{t.results.pending}</p>
+            <p className="text-sm font-semibold text-amber-200">{reviewStatusLabel(t, screening.reviewStatus)}</p>
             <p className="mt-0.5 text-xs text-amber-200/70">{t.results.notDiagnosis}</p>
           </div>
         </div>

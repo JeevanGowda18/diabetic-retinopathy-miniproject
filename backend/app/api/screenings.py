@@ -174,6 +174,9 @@ def start_screening():
         image_width=data.get("width"),
         image_height=data.get("height"),
         status="started",
+        # Stage 4: every new screening starts in "Pending Doctor Review".
+        # The AI result is never presented as a confirmed diagnosis.
+        review_status=ReviewStatus.PENDING.value,
     )
     db.session.add(screen)
     db.session.commit()
@@ -199,6 +202,20 @@ def start_screening():
         db.session.commit()
         return error_response(500, f"AI screening failed: {exc}", "SCREENING_FAILED")
     db.session.refresh(screen)
+
+    # Stage 5: a completed screening raises two real events — the screening
+    # finished, and it is now waiting for a doctor. Both notifications are
+    # deduplicated by the notification service.
+    from app.services.notification_service import (
+        notify_pending_doctor_review, notify_screening_completed,
+    )
+    try:
+        notify_screening_completed(screen, actor=user)
+        notify_pending_doctor_review(screen, actor=user)
+    except Exception:  # noqa: BLE001
+        # A notification problem must never lose a completed screening.
+        db.session.rollback()
+
     return json_response(201, {
         "code": "OK",
         "message": "Screening completed with AI inference.",
@@ -240,6 +257,12 @@ def get_prediction(screening_id):
 @bp.route("/<int:screening_id>/review", methods=["POST"])
 @auth_required(["admin", "doctor"])
 def doctor_review(screening_id):
+    """Legacy review endpoint, kept for backwards compatibility.
+
+    Delegates to the Stage 4 review service so the status transitions,
+    timestamps, attribution and audit trail are identical whichever endpoint
+    the client uses. New code should use ``POST /api/review/<id>/submit``.
+    """
     from app.api.errors import get_current_user
     user = get_current_user()
     screen = Screening.query.get(screening_id)
@@ -249,32 +272,16 @@ def doctor_review(screening_id):
         return error_response(403, "This screening belongs to another doctor's patient.", "FORBIDDEN")
 
     data = require_json()
-    status = data.get("status", "confirmed")
-    if status not in ("confirmed", "rejected"):
+    status = str(data.get("status") or "confirmed").strip().lower()
+    if status not in ("confirmed", "rejected", "modified", "recapture_required"):
         status = "confirmed"
 
-    observations = data.get("observations")
-    referral_initiated = bool(data.get("referralInitiated", False))
+    from app.services.review_service import submit_review
+    try:
+        review = submit_review(screen, user, status, data)
+    except ValueError as exc:
+        return error_response(400, str(exc), "VALIDATION_ERROR", {"errors": [str(exc)]})
 
-    review = DoctorReview.query.filter_by(screening_id=screen.id, doctor_id=user.id).first()
-    if not review:
-        review = DoctorReview(screening_id=screen.id, doctor_id=user.id)
-        db.session.add(review)
-    review.status = status
-    review.observations = sanitize_string(str(observations), max_length=2000, allow_newlines=True) if observations else None
-    review.referral_initiated = referral_initiated
-    review.referral_recorded_by = user.id
-    from datetime import datetime, timezone
-    review.referral_date = datetime.now(timezone.utc) if referral_initiated else None
-
-    screen.review_status = ReviewStatus.CONFIRMED.value if status == "confirmed" else ReviewStatus.REJECTED.value
-    screen.reviewed_by = user.id
-    from datetime import datetime, timezone
-    screen.reviewed_at = datetime.now(timezone.utc)
-    db.session.commit()
-
-    record_action(user.id, user.role, "doctor_review_" + status, target_type="screening",
-                  target_id=screen.screening_id, details="Doctor review saved")
     return json_response(200, {"code": "OK", "message": "Doctor review saved.", "data": review.to_dict()})
 
 

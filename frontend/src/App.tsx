@@ -13,9 +13,12 @@ const LoginPage = lazy(() => import("@/pages/LoginPage"));
 const DashboardPage = lazy(() => import("@/pages/DashboardPage"));
 const PatientsPage = lazy(() => import("@/pages/PatientsPage"));
 const PatientDetailPage = lazy(() => import("@/pages/PatientDetailPage"));
+const PatientHistoryPage = lazy(() => import("@/pages/PatientHistoryPage"));
 const ScreeningsPage = lazy(() => import("@/pages/ScreeningsPage"));
 const ScreeningPage = lazy(() => import("@/pages/ScreeningPage"));
 const ResultsPage = lazy(() => import("@/pages/ResultsPage"));
+const DoctorReviewPage = lazy(() => import("@/pages/DoctorReviewPage"));
+const PatientGuidancePage = lazy(() => import("@/pages/PatientGuidancePage"));
 const ExplainPage = lazy(() => import("@/pages/ExplainPage"));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
 const AdminPage = lazy(() => import("@/pages/AdminPage"));
@@ -85,6 +88,16 @@ export default function App() {
                 }
               />
               <Route
+                path="/patients/:id/history"
+                element={
+                  <ProtectedRoute>
+                    <Shell>
+                      <PatientHistoryPage />
+                    </Shell>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
                 path="/screenings"
                 element={
                   <ProtectedRoute>
@@ -120,6 +133,46 @@ export default function App() {
                   <ProtectedRoute>
                     <Shell>
                       <ExplainPage />
+                    </Shell>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/doctor-review"
+                element={
+                  <ProtectedRoute roles={["doctor", "admin"]}>
+                    <Shell>
+                      <DoctorReviewPage />
+                    </Shell>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/doctor-review/:id"
+                element={
+                  <ProtectedRoute roles={["doctor", "admin"]}>
+                    <Shell>
+                      <DoctorReviewPage />
+                    </Shell>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/patient-guidance"
+                element={
+                  <ProtectedRoute roles={["staff", "doctor", "admin"]}>
+                    <Shell>
+                      <PatientGuidancePage />
+                    </Shell>
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/patient-guidance/:id"
+                element={
+                  <ProtectedRoute roles={["staff", "doctor", "admin"]}>
+                    <Shell>
+                      <PatientGuidancePage />
                     </Shell>
                   </ProtectedRoute>
                 }

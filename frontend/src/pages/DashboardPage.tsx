@@ -7,6 +7,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileText,
+  History,
   Key,
   Plus,
   ScanEye,
@@ -266,7 +267,16 @@ export default function DashboardPage() {
                         </Badge>
                       </td>
                       <td className="text-right">
-                        <ArrowRight size={14} className="ml-auto text-slate-600" />
+                        <div className="flex items-center justify-end gap-3">
+                          <Link
+                            to={`/patients/${s.patientId}/history`}
+                            onClick={(e) => e.stopPropagation()}
+                            className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#7ab4f4] hover:text-[#38d5f5]"
+                          >
+                            <History size={12} /> {t.history.openHistory}
+                          </Link>
+                          <ArrowRight size={14} className="text-slate-600" />
+                        </div>
                       </td>
                     </tr>
                   ))}

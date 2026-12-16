@@ -45,6 +45,8 @@ export const T = {
     reports: s("Reports", "रिपोर्ट", "ವರದಿಗಳು"),
     admin: s("Administration", "प्रशासन", "ಆಡಳಿತ"),
     staff: s("Staff Desk", "स्टाफ डेस्क", "ಸಿಬ್ಬಂದಿ ಡೆಸ್ಕ್"),
+    doctorReview: s("Doctor Review", "डॉक्टर समीक्षा", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ"),
+    patientGuidance: s("Patient Guidance", "रोगी मार्गदर्शन", "ರೋಗಿ ಮಾರ್ಗದರ್ಶನ"),
     help: s("Help Centre", "सहायता केंद्र", "ಸಹಾಯ ಕೇಂದ್ರ"),
     modelEvaluation: s(
       "Model Performance & Evaluation",
@@ -303,6 +305,65 @@ export const T = {
     reportsCount: s("Reports", "रिपोर्ट", "ವರದಿಗಳು"),
     ageGender: s("Age / gender", "उम्र / लिंग", "ವಯಸ್ಸು / ಲಿಂಗ"),
   },
+  history: {
+    title: s("Screening history", "स्क्रीनिंग इतिहास", "ಸ್ಕ್ರೀನಿಂಗ್ ಇತಿಹಾಸ"),
+    subtitle: s("Longitudinal screening record", "दीर्घकालिक स्क्रीनिंग रिकॉर्ड", "ದೀರ್ಘಕಾಲಿಕ ಸ್ಕ್ರೀನಿಂಗ್ ದಾಖಲೆ"),
+    openHistory: s("History", "इतिहास", "ಇತಿಹಾಸ"),
+    profile: s("Patient profile", "रोगी प्रोफ़ाइल", "ರೋಗಿ ಪ್ರೊಫೈಲ್"),
+    disclaimer: s(
+      "AI predictions and doctor verification are shown separately. An AI result is a screening suggestion only — it is never a confirmed diagnosis. Doctor comments appear only when a doctor really recorded them.",
+      "AI अनुमान और डॉक्टर के सत्यापन को अलग-अलग दिखाया जाता है। AI परिणाम केवल स्क्रीनिंग सुझाव है — यह कभी पुष्टि निदान नहीं है। डॉक्टर की टिप्पणियाँ केवल तब दिखती हैं जब डॉक्टर ने उन्हें वास्तव में दर्ज किया हो।",
+      "AI ಮುನ್ಸೂಚನೆ ಮತ್ತು ವೈದ್ಯರ ಪರಿಶೀಲನೆಯನ್ನು ಪ್ರತ್ಯೇಕವಾಗಿ ತೋರಿಸಲಾಗುತ್ತದೆ. AI ಫಲಿತಾಂಶವು ಕೇವಲ ಸ್ಕ್ರೀನಿಂಗ್ ಸಲಹೆ — ಅದು ಎಂದಿಗೂ ದೃಢೀಕರಿತ ರೋಗನಿರ್ಣಯವಲ್ಲ. ವೈದ್ಯರ ಟಿಪ್ಪಣಿಗಳನ್ನು ವೈದ್ಯರು ನಿಜವಾಗಿ ದಾಖಲಿಸಿದ ಸ್ಥಳದಲ್ಲಿ ಮಾತ್ರ ತೋರಿಸಲಾಗುತ್ತದೆ."
+    ),
+    totalScreenings: s("Total screenings", "कुल स्क्रीनिंग", "ಒಟ್ಟು ಸ್ಕ್ರೀನಿಂಗ್‌ಗಳು"),
+    verified: s("Doctor verified", "डॉक्टर द्वारा सत्यापित", "ವೈದ್ಯರ ಪರಿಶೀಲಿತ"),
+    awaitingReview: s("Awaiting review", "समीक्षा बाकी", "ಪರಿಶೀಲನೆ ಬಾಕಿ"),
+    reports: s("PDF reports", "PDF रिपोर्ट", "PDF ವರದಿಗಳು"),
+    aiTrend: s("AI stage trend", "AI चरण प्रवृत्ति", "AI ಹಂತ ಪ್ರವೃತ್ತಿ"),
+    noTrend: s("Not enough screenings", "पर्याप्त स्क्रीनिंग नहीं", "ಸಾಕಷ್ಟು ಸ್ಕ್ರೀನಿಂಗ್‌ಗಳಿಲ್ಲ"),
+    trends: {
+      improved: s("Improving", "सुधार", "ಸುಧಾರಣೆ"),
+      worsened: s("Worsening", "बिगड़ना", "ಹೀಗಳುವಿಕೆ"),
+      stable: s("Stable", "स्थिर", "ಸ್ಥಿರ"),
+    },
+    compareTitle: s("Compare retinal images", "रेटिना छवियों की तुलना", "ರೆಟಿನಾ ಚಿತ್ರಗಳ ಹೋಲಿಕೆ"),
+    compareNeedsTwo: s("At least two screenings are needed to compare images.", "तुलना के लिए कम से कम दो स्क्रीनिंग चाहिए।", "ಚಿತ್ರಗಳನ್ನು ಹೋಲಿಸಲು ಕನಿಷ್ಠ ಎರಡು ಸ್ಕ್ರೀನಿಂಗ್‌ಗಳು ಬೇಕು."),
+    compareA: s("Screening A", "स्क्रीनिंग A", "ಸ್ಕ್ರೀನಿಂಗ್ A"),
+    compareB: s("Screening B", "स्क्रीनिंग B", "ಸ್ಕ್ರೀನಿಂಗ್ B"),
+    selectHint: s("Pick a screening date from this patient's history.", "इस रोगी के इतिहास से स्क्रीनिंग तिथि चुनें।", "ಈ ರೋಗಿಯ ಇತಿಹಾಸದಿಂದ ಸ್ಕ್ರೀನಿಂಗ್ ದಿನಾಂಕ ಆಯ್ಕೆಮಾಡಿ."),
+    comparisonMetric: s("Comparison", "तुलना", "ಹೋಲಿಕೆ"),
+    timelineTitle: s("Disease progression timeline", "रोग प्रगति समयरेखा", "ರೋಗ ಪ್ರಗತಿ ಸಮಯರೇಖೆ"),
+    timelineHint: s("Oldest screening first. AI output and doctor verification are never mixed.", "सबसे पहली स्क्रीनिंग। AI परिणाम और डॉक्टर सत्यापन कभी मिलाए नहीं जाते।", "ಮೊದಲ ಸ್ಕ್ರೀನಿಂಗ್ ಮೊದಲು. AI ಫಲಿತಾಂಶ ಮತ್ತು ವೈದ್ಯರ ಪರಿಶೀಲನೆಯನ್ನು ಎಂದಿಗೂ ಬೆರೆಸುವುದಿಲ್ಲ."),
+    aiLabel: s("AI prediction", "AI अनुमान", "AI ಮುನ್ಸೂಚನೆ"),
+    aiPrediction: s("AI-predicted stage", "AI अनुमानित चरण", "AI ಮುನ್ಸೂಚಿತ ಹಂತ"),
+    aiConfidence: s("AI confidence", "AI विश्वास", "AI ವಿಶ್ವಾಸ"),
+    doctorLabel: s("Doctor verification", "डॉक्टर सत्यापन", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ"),
+    doctorVerification: s("Doctor verification", "डॉक्टर सत्यापन", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ"),
+    doctorGrade: s("Doctor grade", "डॉक्टर ग्रेड", "ವೈದ್ಯರ ಶ್ರೇಣಿ"),
+    quality: s("Quality", "गुणवत्ता", "ಗುಣಮಟ್ಟ"),
+    imageQuality: s("Image quality", "छवि गुणवत्ता", "ಚಿತ್ರ ಗುಣಮಟ್ಟ"),
+    awaitingDoctor: s("No doctor verification recorded yet", "अभी तक कोई डॉक्टर सत्यापन दर्ज नहीं", "ಇನ್ನೂ ಯಾವುದೇ ವೈದ್ಯ ಪರಿಶೀಲನೆ ದಾಖಲಿಸಲಾಗಿಲ್ಲ"),
+    doctorRecorded: s("Recorded by the doctor", "डॉक्टर द्वारा दर्ज", "ವೈದ್ಯರ ದ್ವಾರಾ ದಾಖಲಿಸಲಾದದ್ದು"),
+    clinicalAssessment: s("Clinical assessment", "नैदानिक मूल्यांकन", "ಕ್ಲಿನಿಕಲ್ ಮೌಲ್ಯಮಾಪನ"),
+    observations: s("Observations", "टिप्पणियाँ", "ಅವಲೋಕನಗಳು"),
+    reviewNotes: s("Review notes", "समीक्षा टिप्पणियाँ", "ಪರಿಶೀಲನಾ ಟಿಪ್ಪಣಿಗಳು"),
+    recaptureReason: s("Recapture reason", "पुनः कैप्चर कारण", "ಮರುಸೆರೆದುಪಡಿಯುವ ಕಾರಣ"),
+    openScreening: s("Open screening", "स्क्रीनिंग खोलें", "ಸ್ಕ್ರೀನಿಂಗ್ ತೆರೆಯಿರಿ"),
+    openReport: s("Open PDF", "PDF खोलें", "PDF ತೆರೆಯಿರಿ"),
+    showReports: s("Show report list", "रिपोर्ट सूची दिखाएं", "ವರದಿ ಪಟ್ಟಿ ತೋರಿಸಿ"),
+    hideReports: s("Hide report list", "रिपोर्ट सूची छिपाएं", "ವರದಿ ಪಟ್ಟಿ ಮರೆಮಾಡಿ"),
+    noImage: s("Image unavailable", "छवि उपलब्ध नहीं", "ಚಿತ್ರ ಲಭ್ಯವಿಲ್ಲ"),
+    noAiResult: s("No AI result recorded", "कोई AI परिणाम दर्ज नहीं", "ಯಾವುದೇ AI ಫಲಿತಾಂಶ ದಾಖಲಿಸಲಾಗಿಲ್ಲ"),
+    originalImage: s("Original retinal image", "मूल रेटिना छवि", "ಮೂಲ ರೆಟಿನಾ ಚಿತ್ರ"),
+    pdfFallback: s("The report could not be displayed here. Use Open PDF to view it in a new tab.", "यहाँ रिपोर्ट नहीं दिख सकी। इसे नए टैब में देखने के लिए PDF खोलें का उपयोग करें।", "ವರದಿ ಇಲ್ಲಿ ತೋರಿಸಲಾಗಲಿಲ್ಲ. ಹೊಸ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ನೋಡಲು PDF ತೆರೆಯಿರಿ ಬಳಸಿ."),
+  },
+  notifications: {
+    title: s("Notifications", "सूचनाएं", "ಅಧಿಸೂಚನೆಗಳು"),
+    unread: s("unread", "अपठित", "ಓದದಿರುವ"),
+    markAllRead: s("Mark all as read", "सभी को पढ़ा मानें", "ಎಲ್ಲವನ್ನೂ ಓದಿದಂತೆ ಗುರುತಿಸಿ"),
+    empty: s("No notifications yet.", "अभी कोई सूचना नहीं।", "ಇನ್ನೂ ಯಾವುದೇ ಅಧಿಸೂಚನೆ ಇಲ್ಲ."),
+    footer: s("Notifications are created by real screening and doctor-review events.", "सूचनाएं वास्तविक स्क्रीनिंग और डॉक्टर समीक्षा घटनाओं से बनाई जाती हैं।", "ಅಧಿಸೂಚನೆಗಳು ನಿಜವಾದ ಸ್ಕ್ರೀನಿಂಗ್ ಮತ್ತು ವೈದ್ಯ ಪರಿಶೀಲನಾ ಘಟನೆಗಳಿಂದ ರಚನೆಯಾಗುತ್ತವೆ."),
+  },
   screening: {
     title: s("New AI screening", "नई AI स्क्रीनिंग", "ಹೊಸ AI ಸ್ಕ್ರೀನಿಂಗ್"),
     subtitle: s("Upload a retinal fundus image and run the trained model.", "रेटिना फंडस छवि अपलोड करें और प्रशिक्षित मॉडल चलाएं।", "ರೆಟಿನಾ ಫಂಡಸ್ ಚಿತ್ರವನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡಿ ಮತ್ತು ತರಬೇತಿ ಪಡೆದ ಮಾಡೆಲ್ ಚಲಾಯಿಸಿ."),
@@ -539,6 +600,243 @@ export const T = {
     quickStart: s("Start a screening", "स्क्रीनिंग शुरू करें", "ಸ್ಕ್ರೀನಿಂಗ್ ಪ್ರಾರಂಭಿಸಿ"),
     helpLink: s("Open the help centre", "सहायता केंद्र खोलें", "ಸಹಾಯ ಕೇಂದ್ರ ತೆರೆಯಿರಿ"),
     lastLogin: s("Last sign-in", "अंतिम साइन-इन", "ಕೊನೆಯ ಸೈನ್-ಇನ್"),
+  },
+  review: {
+    title: s("Doctor review", "डॉक्टर समीक्षा", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ"),
+    subtitle: s(
+      "Review the AI screening output, record your clinical assessment and approve the guidance.",
+      "AI स्क्रीनिंग परिणाम देखें, अपना क्लिनिकल मूल्यांकन दर्ज करें और सलाह स्वीकृत करें।",
+      "AI ಸ್ಕ್ರೀನಿಂಗ್ ಫಲಿತಾಂಶ ನೋಡಿ, ನಿಮ್ಮ ಕ್ಲಿನಿಕಲ್ ಮೌಲ್ಯಮಾಪನ ದಾಖಲಿಸಿ ಮತ್ತು ಮಾರ್ಗದರ್ಶನ ಅನ್ಮೋದಿಸಿ."
+    ),
+    queueTitle: s("Pending doctor review", "डॉक्टर समीक्षा बाकी", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ ಬಾಕಿ"),
+    queueSubtitle: s(
+      "Screenings that still need a doctor decision. Staff can view the queue but cannot approve a review.",
+      "वे स्क्रीनिंग जिन्हें अभी डॉक्टर के निर्णय की आवश्यकता है। स्टाफ कतार देख सकता है, पर समीक्षा स्वीकृत नहीं कर सकता।",
+      "ಇನ್ನೂ ವೈದ್ಯರ ನಿರ್ಧಾರ ಬೇಕಾದ ಸ್ಕ್ರೀನಿಂಗ್‌ಗಳು. ಸಿಬ್ಬಂದಿ ಸರತಿ ನೋಡಬಹುದು, ಆದರೆ ಪರಿಶೀಲನೆ ಅನ್ಮೋದಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ."
+    ),
+    emptyQueue: s(
+      "No screenings are waiting for review.",
+      "कोई स्क्रीनिंग समीक्षा की प्रतीक्षा में नहीं है।",
+      "ಪರಿಶೀಲನೆಗಾಗಿ ಯಾವುದೇ ಸ್ಕ್ರೀನಿಂಗ್ ಕಾಯುತ್ತಿಲ್ಲ."
+    ),
+    openReview: s("Open review", "समीक्षा खोलें", "ಪರಿಶೈಲನೆ ತೆರೆಯಿರಿ"),
+    startReview: s("Start review", "समीक्षा शुरू करें", "ಪರಿಶೀಲನೆ ಆರಂಭಿಸಿ"),
+    aiFindings: s("AI findings", "AI निष्कर्ष", "AI ಕಂಡುಕೊಳ್ಳುವಿಕೆಗಳು"),
+    aiFindingsDesc: s(
+      "Produced by the screening model. Not a confirmed diagnosis.",
+      "स्क्रीनिंग मॉडल से प्राप्त। पुष्ट निदान नहीं।",
+      "ಸ್ಕ್ರೀನಿಂಗ್ ಮಾಡೆಲ್‌ನಿಂದ ಬರುವುದು. ಖಚಿತ ನಿರ್ಣಯವಲ್ಲ."
+    ),
+    doctorFindings: s("Doctor findings", "डॉक्टर निष्कर्ष", "ವೈದ್ಯರ ಕಂಡುಕೊಳ್ಳುವಿಕೆಗಳು"),
+    doctorFindingsDesc: s(
+      "Your own clinical assessment. Nothing here is generated automatically.",
+      "आपका अपना क्लिनिकल मूल्यांकन। यहाँ कुछ भी स्वतः नहीं बनता।",
+      "ನಿಮ್ಮದೇ ಕ್ಲಿನಿಕಲ್ ಮೌಲ್ಯಮಾಪನ. ಇಲ್ಲಿ ಏನೂ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ರಚನೆಯಾಗುವುದಿಲ್ಲ."
+    ),
+    aiGrade: s("AI-predicted DR grade", "AI-अनुमानित DR ग्रेड", "AI ಅಂದಾಜು DR ಗ್ರೇಡ್"),
+    doctorGrade: s("Doctor-assigned DR grade", "डॉक्टर द्वारा निर्धारित DR ग्रेड", "ವೈದ್ಯರ ನಿರ್ಧರಿಸಿದ DR ಗ್ರೇಡ್"),
+    imageQuality: s("Image-quality assessment", "छवि गुणवत्ता मूल्यांकन", "ಚಿತ್ರ ಗುಣಮಟ್ಟ ಮೌಲ್ಯಮಾಪನ"),
+    blurScore: s("Blur score", "धुंधलापन स्कोर", "ಮಸುಕು ಅಂಕ"),
+    previousHistory: s("Previous screening history", "पिछली स्क्रीनिंग का इतिहास", "ಹಿಂದಿನ ಸ್ಕ್ರೀನಿಂಗ್ ಇತಿಹಾಸ"),
+    noHistory: s("No previous screening for this patient.", "इस रोगी की कोई पिछली स्क्रीनिंग नहीं।", "ಈ ರೋಗಿಯ ಹಿಂದಿನ ಸ್ಕ್ರೀನಿಂಗ್ ಇಲ್ಲ."),
+    originalImage: s("Original retinal image", "मूल रेटिना छवि", "ಮೂಲ ರೆಟಿನಾ ಚಿತ್ರ"),
+    enhancedImage: s("Enhanced view", "बढ़ा हुआ दृश्य", "ಸುಧಾರಿಸಿದ ನೋಟ"),
+    enhancedDesc: s(
+      "Contrast-normalised preview for visual comparison only. It is not used for grading.",
+      "केवल दृश्य तुलना के लिए कंट्रास्ट-सामान्यीकृत पूर्वावलोकन। ग्रेडिंग के लिए उपयोग नहीं होता।",
+      "ಕೇವಲ ದೃಶ್ಯ ಹೋಲಿಕೆಗೆ ಕಾಂಟ್ರಾಸ್ಟ್-ಸಾಮಾನ್ಯೀಕರಿಸಿದ ಪೂರ್ವವೀಕ್ಷಣೆ. ಗ್ರೇಡಿಂಗ್‌ಗೆ ಬಳಸುವುದಿಲ್ಲ."
+    ),
+    enhancedUnavailable: s(
+      "The enhanced preview could not be built for this image.",
+      "इस छवि के लिए बढ़ा हुआ दृश्य नहीं बनाया जा सका।",
+      "ಈ ಚಿತ್ರಕ್ಕೆ ಸುಧಾರಿಸಿದ ನೋಟ ರಚಿಸಲಾಗಲಿಲ್ಲ."
+    ),
+    observations: s("Clinical observations", "क्लिनिकल अवलोकन", "ಕ್ಲಿನಿಕಲ್ ಅವಲೋಕನಗಳು"),
+    observationsPlaceholder: s(
+      "What you can see in the image, any concerns about quality, and what you want to record…",
+      "छवि में आप क्या देखते हैं, गुणवत्ता पर कोई चिंता, और आप क्या दर्ज करना चाहते हैं…",
+      "ಚಿತ್ರದಲ್ಲಿ ನೀವು ಏನು ನೋಡುತ್ತೀರಿ, ಗುಣಮಟ್ಟದ ಬಗ್ಗೆ ಕಳವಳ, ಮತ್ತು ನೀವು ದಾಖಲಿಸಲಿದ್ದದ್ದು…"
+    ),
+    clinicalAssessment: s("Clinical assessment", "क्लिनिकल मूल्यांकन", "ಕ್ಲಿನಿಕಲ್ ಮೌಲ್ಯಮಾಪನ"),
+    clinicalAssessmentPlaceholder: s(
+      "Your own clinical impression of this retina…",
+      "इस रेटिना के बारे में आपका अपना क्लिनिकल निर्धारण…",
+      "ಈ ರೆಟಿನಾ ಬಗ್ಗೆ ನಿಮ್ಮದೇ ಕ್ಲಿನಿಕಲ್ ಅಭಿಪ್ರಾಯ…"
+    ),
+    reviewNotes: s("Review notes", "समीक्षा नोट्स", "ಪರಿಶೀಲನಾ ಟಿಪ್ಪಣಿಗಳು"),
+    reviewNotesPlaceholder: s("Private review notes…", "निजी समीक्षा नोट्स…", "ಖಾಸಗಿ ಪರಿಶೀಲನಾ ಟಿಪ್ಪಣಿಗಳು…"),
+    confirm: s("Confirm AI result", "AI परिणाम की पुष्टि करें", "AI ಫಲಿತಾಂಶ ಖಚಿತಪಡಿಸಿ"),
+    modify: s("Modify assessment", "मूल्यांकन संशोधित करें", "ಮೌಲ್ಯಮಾಪನ ಮಾರ್ಪಡಿಸಿ"),
+    reject: s("Reject AI result", "AI परिणाम अस्वीकार करें", "AI ಫಲಿತಾಂಶ ತಿರಸ್ಕರಿಸಿ"),
+    recapture: s("Require recapture", "फोटो दोबारा लेने की आवश्यकता", "ಮತ್ತೆ ಚಿತ್ರ ತೆಗೆಯುವ ಅಗತ್ಯ"),
+    recaptureReason: s("Reason recapture is required", "फोटो दोबारा लेने का कारण", "ಮತ್ತೆ ಚಿತ್ರ ತೆಗೆಯಬೇಕಾದ ಕಾರಣ"),
+    recaptureReasonPlaceholder: s(
+      "What is wrong with the image (blur, glare, incomplete view, poor centration…)…",
+      "छवि में क्या कमी है (धुंधलापन, चमक, अधूरा दृश्य, खराब केंद्रण…)…",
+      "ಚಿತ್ರದಲ್ಲಿ ಏನು ಕಾಲಮಾನವಾಗಿದೆ (ಮಸುಕು, ಪ್ರತಿಫಲನ, ಅಪೂರ್ಣ ನೋಟ, ಕೆಳಗಿನ ಸರಿಯಾಗದ ಸ್ಥಾನ)…"
+    ),
+    confirmTitle: s("Confirm the AI screening result?", "AI स्क्रीनिंग परिणाम की पुष्टि करें?", "AI ಸ್ಕ್ರೀನಿಂಗ್ ಫಲಿತಾಂಶ ಖಚಿತಪಡಿಸಬೇಕೇ?"),
+    confirmText: s(
+      "This records you as the reviewing doctor and marks the screening as Confirmed. Your name and the time are stored with the review.",
+      "यह आपको समीक्षा करने वाले डॉक्टर के रूप में दर्ज करता है और स्क्रीनिंग को पुष्टि के रूप में चिह्नित करता है। आपका नाम और समय समीक्षा के साथ संग्रहीत होता है।",
+      "ಇದು ನಿಮ್ಮನ್ನು ಪರಿಶೀಲಿಸಿದ ವೈದ್ಯರು ಎಂದು ದಾಖಲಿಸಿ ಮತ್ತು ಸ್ಕ್ರೀನಿಂಗ್ ಅನ್ಮೋದಿತವೆಂದು ಗುರುತಿಸುತ್ತದೆ. ನಿಮ್ಮ ಹೆಸರು ಮತ್ತು ಸಮಯ ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಸಂಗ್ರಹವಾಗುತ್ತದೆ."
+    ),
+    modifyTitle: s("Modify the clinical assessment", "क्लिनिकल मूल्यांकन संशोधित करें", "ಕ್ಲಿನಿಕಲ್ ಮೌಲ್ಯಮಾಪನ ಮಾರ್ಪಡಿಸಿ"),
+    modifyText: s(
+      "Choose the grade you are assigning. The doctor-assigned grade is stored separately from the AI grade.",
+      "वह ग्रेड चुनें जो आप दे रहे हैं। डॉक्टर द्वारा निर्धारित ग्रेड AI ग्रेड से अलग रखा जाता है।",
+      "ನೀವು ನಿಗದಿಪಡಿಸುವ ಗ್ರೇಡ್ ಆಯ್ಕೆಮಾಡಿ. ವೈದ್ಯರ ಗ್ರೇಡ್ AI ಗ್ರೇಡ್‌ಗೆ ಪ್ರತ್ಯೇಕವಾಗಿ ಸಂಗ್ರಹವಾಗುತ್ತದೆ."
+    ),
+    rejectTitle: s("Reject the AI screening result?", "AI स्क्रीनिंग परिणाम अस्वीकार करें?", "AI ಸ್ಕ್ರೀನಿಂಗ್ ಫಲಿತಾಂಶ ತಿರಸ್ಕರಿಸಬೇಕೇ?"),
+    rejectText: s(
+      "This records that you did not confirm the AI result. The report will state that no clinical conclusion has been drawn.",
+      "यह दर्ज करता है कि आपने AI परिणाम की पुष्टि नहीं की। रिपोर्ट में कहा जाएगा कि कोई क्लिनिकल निष्कर्ष नहीं निकाला गया।",
+      "ಇದು AI ಫಲಿತಾಂಶ ಖಚಿತಪಡಿಸಿದ್ದಿಲ್ಲ ಎಂದು ದಾಖಲಿಸುತ್ತದೆ. ವರದಿಯಲ್ಲಿ ಯಾವುದೇ ಕ್ಲಿನಿಕಲ್ ತೀರ್ಮಾನ ತೆಗೆಯಲಾಗಿಲ್ಲ ಎಂದು ಹೇಳಲಾಗುತ್ತದೆ."
+    ),
+    recaptureTitle: s("Mark the image as requiring recapture?", "छवि को दोबारा लेने योग्य चिह्नित करें?", "ಚಿತ್ರವನ್ನು ಮತ್ತೆ ತೆಗೆಯಬೇಕಾದವೆಂದು ಗುರುತಿಸಬೇಕೇ?"),
+    recaptureText: s(
+      "The screening moves to Recapture Required and a reason is stored with your review.",
+      "स्क्रीनिंग 'फोटो दोबारा लेने की आवश्यकता' में जाती है और आपकी समीक्षा के साथ कारण दर्ज होता है।",
+      "ಸ್ಕ್ರೀನಿಂಗ್ 'ಮತ್ತೆ ಚಿತ್ರ ತೆಗೆಯಬೇಕು' ಸ್ಥಿತಿಗೆ ಹೋಗುತ್ತದೆ ಮತ್ತು ಕಾರಣ ನಿಮ್ಮ ಪರಿಶೀಲನೆಯೊಂದಿಗೆ ಸಂಗ್ರಹವಾಗುತ್ತದೆ."
+    ),
+    decisionSaved: s("Doctor review recorded.", "डॉक्टर समीक्षा दर्ज की गई।", "ವೈದ್ಯರ ಪರಿಶೈಲನೆ ದಾಖಲಿಸಲಾಗಿದೆ."),
+    reviewedAt: s("Reviewed at", "समीक्षा का समय", "ಪರಿಶೀಲನಾ ಸಮಯ"),
+    reviewedBy: s("Reviewed by", "समीक्षा करने वाले", "ಪರಿಶೀಲಿಸಿದವರು"),
+    startedAt: s("Review opened at", "समीक्षा खोली गई", "ಪರಿಶೀಲನೆ ತೆರೆದಾಗ"),
+    staffReadOnly: s(
+      "You are signed in as screening staff. You can read this review but only a doctor can approve or change it.",
+      "आप स्क्रीनिंग स्टाफ के रूप में साइन इन हैं। आप यह समीक्षा देख सकते हैं, पर केवल डॉक्टर ही स्वीकृत या बदल सकता है।",
+      "ನೀವು ಸ್ಕ್ರೀನಿಂಗ್ ಸಿಬ್ಬಂದಿಯಾಗಿ ಸೈನ್ ಇನ್ ಆಗಿದ್ದೀರಿ. ಈ ಪರಿಶೀಲನೆ ಓದಬಹುದು, ಆದರೆ ಅನ್ಮೋದಿಸುವುದು ಅಥವಾ ಬದಲಿಸುವುದು ವೈದ್ಯರಿಗೆ ಮಾತ್ರ."
+    ),
+    guidanceTitle: s("Treatment guidance", "उपचार सलाह", "ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶನ"),
+    guidanceDesc: s(
+      "Only a doctor can write and approve this. Nothing is generated from the AI result and nothing is pre-filled.",
+      "यह केवल डॉक्टर लिख और स्वीकृत कर सकता है। AI परिणाम से कुछ भी उत्पन्न नहीं होता और कुछ भी पहले से भरा नहीं जाता।",
+      "ಇದನ್ನು ವೈದ್ಯರು ಮಾತ್ರ ಬರೆದು ಅನ್ಮೋದಿಸಬಹುದು. AI ಫಲಿತಾಂಶದಿಂದ ಏನೂ ಉತ್ಪನ್ನವಾಗುವುದಿಲ್ಲ ಮತ್ತು ಏನೂ ಮುಂಚೆ ತುಂಬಲಾಗುವುದಿಲ್ಲ."
+    ),
+    guidanceEmpty: s(
+      "No treatment guidance has been saved for this screening.",
+      "इस स्क्रीनिंग के लिए कोई उपचार सलाह सहेजी नहीं गई है।",
+      "ಈ ಸ್ಕ್ರೀನಿಂಗ್‌ಗೆ ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶನ ಉಳಿಸಿಲ್ಲ."
+    ),
+    guidanceApproved: s("Approved by", "स्वीकृत करने वाले", "ಅನ್ಮೋದಿಸಿದವರು"),
+    guidanceApprovedAt: s("Approved at", "स्वीकृति का समय", "ಅನ್ಮೋದನೆ ಸಮಯ"),
+    recommendedNextSteps: s("Recommended next steps", "अगले सुझाए गए कदम", "ಶಿಫಾರಸು ಮಾಡಿದ ಮುಂದಿನ ಹಂತಗಳು"),
+    recommendedNextStepsPlaceholder: s("What the patient should do next…", "रोगी को अगे क्या करना चाहिए…", "ರೋಗಿ ಮುಂದೆ ಏನು ಮಾಡಬೇಕು…"),
+    followUpInstructions: s("Follow-up instructions", "फ़ॉलो-अप निर्देश", "ಅನುಸರಣೆ ಸೂಚನೆಗಳು"),
+    followUpInstructionsPlaceholder: s("Instructions the patient should follow…", "रोगी को क्या निर्देश दिए जाएं…", "ರೋಗಿಗೆ ಯಾವ ಸೂಚನೆಗಳನ್ನು ನೀಡಬೇಕು…"),
+    referralRecommended: s("Referral recommended", "रेफ़रल की सिफ़ारिश", "ಶಿಫಾರಸು ಶಿಫಾರಸು"),
+    referralNotes: s("Referral notes", "रेफ़रल नोट्स", "ಶಿಫಾರಸು ಟಿಪ್ಪಣಿಗಳು"),
+    referralNotesPlaceholder: s("Where and when the patient should be referred…", "रोगी को कहाँ और कब रेफ़र करना है…", "ರೋಗಿಯನ್ನು ಎಲ್ಲಿ ಮತ್ತು ಯಾವಾಗ ಶಿಫಾರಸು ಮಾಡಬೇಕು…"),
+    followUpDate: s("Follow-up date", "फ़ॉलो-अप तारीख", "ಅನುಸರಣೆ ದಿನಾಂಕ"),
+    treatmentPlan: s("Treatment plan", "उपचार योजना", "ಚಿಕಿತ್ಸಾ ಯೋಜನೆ"),
+    treatmentPlanPlaceholder: s(
+      "Your own treatment plan. The AI result is never used to pre-fill this.",
+      "आपकी अपनी उपचार योजना। AI परिणाम से इसे कभी पहले नहीं भरा जाता।",
+      "ನಿಮ್ಮದೇ ಚಿಕಿತ್ಸಾ ಯೋಜನೆ. AI ಫಲಿತಾಂಶವನ್ನು ಇದಕ್ಕೆ ಎಂದಿಗೂ ಮುಂಚೆ ತುಂಬಲಾಗುವುದಿಲ್ಲ."
+    ),
+    saveGuidance: s("Save and approve guidance", "सलाह सहेजें और स्वीकृत करें", "ಮಾರ್ಗದರ್ಶನ ಉಳಿಸಿ ಅನ್ಮೋದಿಸಿ"),
+    guidanceSaved: s("Treatment guidance saved and approved.", "उपचार सलाह सहेजी और स्वीकृत की गई।", "ಚಿಕಿತ್ಸಾ ಮಾರ್ಗದರ್ಶನ ಉಳಿಸಲಾಗಿ ಅನ್ಮೋದಿಸಲಾಗಿದೆ."),
+    guidanceTitleField: s("Guidance title", "सलाह शीर्षक", "ಮಾರ್ಗದರ್ಶನ ಶೀರ್ಷಿಕೆ"),
+    noPrescription: s(
+      "This module records clinical guidance only. It never prescribes medication automatically.",
+      "यह मॉड्यूल केवल क्लिनिकल सलाह दर्ज करता है। यह स्वतः दवा कभी नहीं लिखता।",
+      "ಈ ಘಟಕವು ಕೇವಲ ಕ್ಲಿನಿಕಲ್ ಮಾರ್ಗದರ್ಶನ ದಾಖಲಿಸುತ್ತದೆ. ಇದು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಔಷಧ ಸೂಚಿಸುವುದಿಲ್ಲ."
+    ),
+    statuses: {
+      pending: s("Pending Doctor Review", "डॉक्टर समीक्षा बाकी", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ ಬಾಕಿ"),
+      in_progress: s("Under Review", "समीक्षा जारी", "ಪರಿಶೀಲನೆ ನಡೆಯುತ್ತಿದೆ"),
+      confirmed: s("Confirmed by Doctor", "डॉक्टर ने पुष्टि की", "ವೈದ್ಯರು ಖಚಿತಪಡಿಸಿದ್ದಾರೆ"),
+      modified: s("Modified by Doctor", "डॉक्टर ने संशोधित किया", "ವೈದ್ಯರು ಮಾರ್ಪಡಿಸಿದ್ದಾರೆ"),
+      rejected: s("Rejected by Doctor", "डॉक्टर ने अस्वीकार किया", "ವೈದ್ಯರು ತಿರಸ್ಕರಿಸಿದ್ದಾರೆ"),
+      recapture_required: s("Recapture Required", "फोटो दोबारा लेना आवश्यक", "ಮತ್ತೆ ಚಿತ್ರ ತೆಗೆಯಬೇಕು"),
+    },
+    hints: {
+      pending: s("Waiting for a doctor to review the AI result.", "AI परिणाम की डॉक्टर समीक्षा की प्रतीक्षा है।", "AI ಫಲಿತಾಂಶ ವೈದ್ಯರ ಪರಿಶೀಲನೆಗಾಗಿ ಕಾಯುತ್ತಿದೆ."),
+      in_progress: s("A doctor has opened this review and is working on it.", "एक डॉक्टर ने यह समीक्षा खोली है और काम कर रहा है।", "ಒಬ್ಬ ವೈದ್ಯರು ಈ ಪರಿಶೀಲನೆ ತೆರೆದು ಕೆಲಸ ಮಾಡುತ್ತಿದ್ದಾರೆ."),
+      confirmed: s("A doctor confirmed the AI screening result.", "डॉक्टर ने AI स्क्रीनिंग परिणाम की पुष्टि की।", "ವೈದ್ಯರು AI ಸ್ಕ್ರೀನಿಂಗ್ ಫಲಿತಾಂಶ ಖಚಿತಪಡಿಸಿದ್ದಾರೆ."),
+      modified: s("A doctor changed the clinical assessment after reviewing the image.", "डॉक्टर ने छवि देखने के बाद क्लिनिकल मूल्यांकन बदला।", "ವೈದ್ಯರು ಚಿತ್ರ ನೋಡಿದ ನಂತರ ಕ್ಲಿನಿಕಲ್ ಮೌಲ್ಯಮಾಪನ ಬದಲಾಯಿಸಿದ್ದಾರೆ."),
+      rejected: s("A doctor did not confirm the AI result.", "डॉक्टर ने AI परिणाम की पुष्टि नहीं की।", "ವೈದ್ಯರು AI ಫಲಿತಾಂಶ ಖಚಿತಪಡಿಸಿಲ್ಲ."),
+      recapture_required: s("The image must be captured again before a conclusion.", "निष्कर्ष से पहले छवि दोबारा लेनी होगी।", "ತೀರ್ಮಾನಕ್ಕೂ ಮೊದಲು ಚಿತ್ರ ಮತ್ತೆ ತೆಗೆಯಬೇಕು."),
+    },
+  },
+  guidance: {
+    title: s("Patient guidance", "रोगी मार्गदर्शन", "ರೋಗಿ ಮಾರ್ಗದರ್ಶನ"),
+    subtitle: s(
+      "Explain the screening, guide the camera procedure and record what was actually explained.",
+      "स्क्रीनिंग समझाएं, कैमरा प्रक्रिया में मार्गदर्शन करें और जो वास्तव में समझाया गया उसे दर्ज करें।",
+      "ಸ್ಕ್ರೀನಿಂಗ್ ವಿವರಿಸಿ, ಕ್ಯಾಮೆರಾ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿ ಮಾರ್ಗದರ್ಶನ ಮಾಡಿ ಮತ್ತು ನಿಜವಾಗಿ ವಿವರಿಸಿದದ್ದನ್ನು ದಾಖಲಿಸಿ."
+    ),
+    beforeTitle: s("Before the screening", "स्क्रीनिंग से पहले", "ಸ್ಕ್ರೀನಿಂಗ್‌ಗೆ ಮೊದಲು"),
+    beforeDesc: s(
+      "Read or explain these points to the patient before the photograph is taken.",
+      "फोटो लेने से पहले रोगी को ये बिंदु पढ़ें या समझाएं।",
+      "ಚಿತ್ರ ತೆಗೆಯುವ ಮೊದಲು ರೋಗಿಗೆ ಈ ಅಂಶಗಳನ್ನು ಓದಿ ಅಥವಾ ವಿವರಿಸಿ."
+    ),
+    duringTitle: s("During the screening — staff guide", "स्क्रीनिंग के दौरान — स्टाफ मार्गदर्शन", "ಸ್ಕ್ರೀನಿಂಗ್ ಸಮಯದಲ್ಲಿ — ಸಿಬ್ಬಂದಿ ಮಾರ್ಗದರ್ಶನ"),
+    duringDesc: s(
+      "Work through each step and explain it in the patient's preferred language. Tick a step only after it has actually been done.",
+      "हर चरण से गुजरें और उसे रोगी की पसंदीदा भाषा में समझाएं। कदम पूरा होने के बाद ही उसे चुनें।",
+      "ಪ್ರತಿ ಹಂತವನ್ನು ಪೂರ್ಣಗೊಳಿಸಿ ರೋಗಿಯ ಇಷ್ಟದ ಭಾಷೆಯಲ್ಲಿ ವಿವರಿಸಿ. ಹಂತ ನಿಜವಾಗಿ ಪೂರ್ಣಗೊಂಡ ನಂತರಮಾತ್ರ ಗುರುತಿಸಿ."
+    ),
+    afterTitle: s("After the screening — patient guidance", "स्क्रीनिंग के बाद — रोगी मार्गदर्शन", "ಸ್ಕ್ರೀನಿಂಗ್ ನಂತರ — ರೋಗಿ ಮಾರ್ಗದರ್ಶನ"),
+    afterDesc: s(
+      "What the patient should be told, based on the real outcome of this screening.",
+      "इस स्क्रीनिंग के वास्तविक परिणाम के आधार पर रोगी को क्या बताना है।",
+      "ಈ ಸ್ಕ್ರೀನಿಂಗ್‌ನ ನಿಜವಾದ ಫಲಿತಾಂಶದ ಆಧಾರದಲ್ಲಿ ರೋಗಿಗೆ ಏನು ಹೇಳಬೇಕು."
+    ),
+    checklistTitle: s("Staff explanation record", "स्टाफ व्याख्या रिकॉर्ड", "ಸಿಬ್ಬಂದಿ ವಿವರಣಾ ದಾಖಲೆ"),
+    checklistDesc: s(
+      "Nothing here is ticked automatically. Record only what was really explained, and who explained it.",
+      "यहाँ कुछ भी स्वतः चुना नहीं जाता। केवल जो सचमुच समझाया गया और किसने समझाया, वही दर्ज करें।",
+      "ಇಲ್ಲಿ ಏನೂ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಗುರುತಿಸಲ್ಲ. ನಿಜವಾಗಿ ವಿವರಿಸಿದದ್ದು ಮತ್ತು ಯಾರು ವಿವರಿಸಿದರು ಅದನ್ನು ಮಾತ್ರ ದಾಖಲಿಸಿ."
+    ),
+    preExplained: s("Pre-screening information explained", "स्क्रीनिंग से पहले की जानकारी समझाई", "ಸ್ಕ್ರೀನಿಂಗ್‌ಗೆ ಮೊದಲಿನ ಮಾಹಿತಿ ವಿವರಿಸಲಾಗಿದೆ"),
+    procedureExplained: s("Camera procedure explained", "कैमरा प्रक्रिया समझाई", "ಕ್ಯಾಮೆರಾ ಪ್ರಕ್ರಿಯೆ ವಿವರಿಸಲಾಗಿದೆ"),
+    postExplained: s("Post-screening guidance explained", "स्क्रीनिंग के बाद की सलाह समझाई", "ಸ್ಕ್ರೀನಿಂಗ್ ನಂತರದ ಮಾರ್ಗದರ್ಶನ ವಿವರಿಸಲಾಗಿದೆ"),
+    patientAcknowledged: s("Patient acknowledgement recorded", "रोगी की स्वीकृति दर्ज", "ರೋಗಿಯ ಸಮ್ಮತಿ ದಾಖಲಾಗಿದೆ"),
+    acknowledgementNote: s("Acknowledgement note", "स्वीकृति टिप्पणी", "ಸಮ್ಮತಿ ಟಿಪ್ಪಣಿ"),
+    acknowledgementNoteHint: s(
+      "Only write this if the patient actually gave an acknowledgement.",
+      "यह तभी लिखें जब रोगी ने वास्तव में स्वीकृति दी हो।",
+      "ರೋಗಿ ನಿಜವಾಗಿ ಸಮ್ಮತಿ ನೀಡಿದಾಗ ಮಾತ್ರ ಬರೆಯಿರಿ."
+    ),
+    languageExplained: s("Language used", "उपयोग की गई भाषा", "ಬಳಸಿದ ಭಾಷೆ"),
+    staffNotes: s("Staff notes", "स्टाफ नोट्स", "ಸಿಬ್ಬಂದಿ ಟಿಪ್ಪಣಿಗಳು"),
+    staffNotesPlaceholder: s("Anything the patient asked, or anything you need to flag…", "रोगी ने क्या पूछा, या आपको क्या सूचना देनी है…", "ರೋಗಿ ಏನು ಕೇಳಿದರು, ಅಥವಾ ನೀವು ಏನು ದಾಖಲಿಸಬೇಕು…"),
+    saveRecord: s("Save explanation record", "व्याख्या रिकॉर्ड सहेजें", "ವಿವರಣಾ ದಾಖಲೆ ಉಳಿಸಿ"),
+    recordSaved: s("Explanation record saved.", "व्याख्या रिकॉर्ड सहेजा गया।", "ವಿವರಣಾ ದಾಖಲೆ ಉಳಿಸಲಾಗಿದೆ."),
+    recordSavedBy: s("Recorded by", "दर्ज करने वाले", "ದಾಖಲಿಸಿದವರು"),
+    recordSavedAt: s("Recorded at", "दर्ज करने का समय", "ದಾಖಲಿಸಿದ ಸಮಯ"),
+    noRecord: s("No explanation record has been saved for this screening.", "इस स्क्रीनिंग के लिए कोई व्याख्या रिकॉर्ड सहेजा नहीं गया है।", "ಈ ಸ್ಕ್ರೀನಿಂಗ್‌ಗೆ ವಿವರಣಾ ದಾಖಲೆ ಉಳಿಸಿಲ್ಲ."),
+    notADiagnosis: s(
+      "This is an AI screening result. It is a support tool for your health worker, not a diagnosis. A qualified doctor must look at the result and confirm what it means before any conclusion is made.",
+      "यह AI स्क्रीनिंग परिणाम है। यह आपके स्वास्थ्य कर्मी के लिए सहायक उपकरण है, निदान नहीं। कोई सिद्ध निर्णय बनने से पहले योग्य डॉक्टर को परिणाम देखना होगा।",
+      "ಇದು AI ಸ್ಕ್ರೀನಿಂಗ್ ಫಲಿತಾಂಶ. ಇದು ನಿಮ್ಮ ಆರೋಗ್ಯ ಸಿಬ್ಬಂದಿಗೆ ಸಹಾಯ ಸಾಧನ, ನಿರ್ಣಯವಲ್ಲ. ಯಾವುದೇ ತೀರ್ಮಾನಕ್ಕೂ ಮೊದಲು ಅರ್ಹ ವೈದ್ಯರು ಫಲಿತಾಂಶ ನೋಡಿ ಖಚಿತಪಡಿಸಬೇಕು."
+    ),
+    warningSignsTitle: s("Seek urgent eye care straight away if you notice:", "निम्नलिखित हो तो तुरंत नेत्र देखभाल लें:", "ಕೆಳಗಿನವುಗಳನ್ನು ಗಮನಿಸಿದರೆ ತಕ್ಷಣ ನೇತ್ರ ಆರೈಕೆ ಪಡೆಯಿರಿ:"),
+    whyVerify: s("Why a doctor must verify this", "डॉक्टर की पुष्टि क्यों आवश्यक", "ವೈದ್ಯರ ಪರಿಶೀಲನೆ ಏಕೆ ಬೇಕು"),
+    nextSteps: s("Next steps", "अगले कदम", "ಮುಂದಿನ ಹಂತಗಳು"),
+    doctorAdvice: s("Advice from the doctor who reviewed your screening", "समीक्षा करने वाले डॉक्टर की सलाह", "ನಿಮ್ಮ ಸ್ಕ್ರೀನಿಂಗ್ ಪರಿಶೀಲಿಸಿದ ವೈದ್ಯರ ಸಲಹೆ"),
+    noDoctorAdviceYet: s(
+      "The doctor has not recorded any instructions for this screening yet. What is shown here is the general guidance only.",
+      "डॉक्टर ने अभी तक इस स्क्रीनिंग के लिए कोई निर्देश दर्ज नहीं किए हैं। यहाँ केवल सामान्य मार्गदर्शन दिखाया गया है।",
+      "ವೈದ್ಯರು ಈ ಸ್ಕ್ರೀನಿಂಗ್‌ಗೆ ಇನ್ನೂ ಯಾವುದೇ ಸೂಚನೆ ದಾಖಲಿಸಿಲ್ಲ. ಇಲ್ಲಿ ಕೇವಲ ಸಾಮಾನ್ಯ ಮಾರ್ಗದರ್ಶನ ತೋರಿಸಲಾಗಿದೆ."
+    ),
+    urgencyRoutine: s("Routine — keep your usual check-ups", "नियमित — अपनी सामान्य जाँच जारी रखें", "ಸಾಮಾನ್ಯ — ನಿಮ್ಮ ಸಾಮಾನ್ಯ ಪರಿಶೀಲನೆ ಮುಂದುವರಿಸಿ"),
+    urgencySoon: s("Review needed soon", "शीघ्र समीक्षा आवश्यक", "ಶೀಘ್ರ ಪರಿಶೀಲನೆ ಬೇಕು"),
+    urgencyUrgent: s("Needs prompt medical review", "शीघ्र चिकित्सकीय समीक्षा आवश्यक", "ತ್ವರಿತ ವೈದ್ಯಕೀಯ ಪರಿಶೀಲನೆ ಬೇಕು"),
+    selectScreening: s("Select a screening", "स्क्रीनिंग चुनें", "ಸ್ಕ್ರೀನಿಂಗ್ ಆಯ್ಕೆಮಾಡಿ"),
+    staffOnly: s(
+      "This record is completed by the screening staff member who explained the guidance.",
+      "यह रिकॉर्ड मार्गदर्शन समझाने वाले स्क्रीनिंग स्टाफ सदस्य द्वारा पूरा किया जाता है।",
+      "ಈ ದಾಖಲೆಯನ್ನು ಮಾರ್ಗದರ್ಶನ ವಿವರಿಸಿದ ಸ್ಕ್ರೀನಿಂಗ್ ಸಿಬ್ಬಂದಿ ಸದಸ್ಯ ಪೂರ್ಣಗೊಳಿಸುತ್ತಾರೆ."
+    ),
+    doctorOnlyNote: s(
+      "Clinical decisions and treatment plans are made by doctors only, in the Doctor Review workspace.",
+      "क्लिनिकल निर्णय और उपचार योजना केवल डॉक्टर डॉक्टर समीक्षा कार्यक्षेत्र में बनाते हैं।",
+      "ಕ್ಲಿನಿಕಲ್ ನಿರ್ಣಯಗಳು ಮತ್ತು ಚಿಕಿತ್ಸಾ ಯೋಜನೆಗಳನ್ನು ವೈದ್ಯರು ಮಾತ್ರ ಡಾಕ್ಟರ್ ಪರಿಶೀಲನಾ ಕಾರ್ಯಸ್ಥಳದಲ್ಲಿ ಮಾಡುತ್ತಾರೆ."
+    ),
   },
   help: {
     title: s("Help centre", "सहायता केंद्र", "ಸಹಾಯ ಕೇಂದ್ರ"),

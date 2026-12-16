@@ -23,10 +23,29 @@ export const Badge: React.FC<BadgeProps> = ({ variant = "neutral", children, ico
   </span>
 );
 
+/**
+ * Maps a doctor-review workflow status to a badge colour.
+ *
+ * The six Stage 4 states are: pending, in_progress, confirmed, modified,
+ * rejected and recapture_required. The same mapping is used in the patient
+ * record, the screening history, the review workspace and the reports.
+ */
 export function reviewBadgeVariant(status: string): BadgeProps["variant"] {
-  if (status === "confirmed") return "success";
-  if (status === "rejected") return "danger";
-  return "warning";
+  switch (status) {
+    case "confirmed":
+      return "success";
+    case "rejected":
+      return "danger";
+    case "recapture_required":
+      return "danger";
+    case "modified":
+      return "violet";
+    case "in_progress":
+      return "info";
+    case "pending":
+    default:
+      return "warning";
+  }
 }
 
 export default Badge;

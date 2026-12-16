@@ -34,6 +34,9 @@ class Config:
     DATA_DIR = BASE_DIR.parent / "data"
     UPLOAD_FOLDER = _path_env("UPLOAD_FOLDER", DATA_DIR / "uploads")
     GRADCAM_FOLDER = _path_env("GRADCAM_FOLDER", DATA_DIR / "gradcam")
+    # Display-only enhanced (CLAHE + denoise) retinal previews for the doctor
+    # review workspace. Never used for grading or inference.
+    ENHANCED_FOLDER = _path_env("ENHANCED_FOLDER", DATA_DIR / "enhanced")
     REPORT_FOLDER = _path_env("REPORT_FOLDER", DATA_DIR / "reports")
     MODEL_PATH = _path_env("MODEL_PATH", DATA_DIR / "model" / "dr_vision_ai_model.pth")
     DB_PATH = _path_env("DB_PATH", DATA_DIR / "dr_vision_ai.db")
@@ -108,7 +111,8 @@ def get_config():
 
 def ensure_directories():
     """Create all directories required by the app."""
-    for path in [Config.DATA_DIR, Config.UPLOAD_FOLDER, Config.GRADCAM_FOLDER, Config.REPORT_FOLDER]:
+    for path in [Config.DATA_DIR, Config.UPLOAD_FOLDER, Config.GRADCAM_FOLDER,
+                 Config.ENHANCED_FOLDER, Config.REPORT_FOLDER]:
         Path(path).mkdir(parents=True, exist_ok=True)
 
 

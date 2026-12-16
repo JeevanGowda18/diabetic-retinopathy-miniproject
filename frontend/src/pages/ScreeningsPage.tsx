@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Select } from "@/components/ui/Select";
 import { Badge, reviewBadgeVariant } from "@/components/ui/Badge";
+import { reviewStatusLabel } from "@/utils/reviewStatus";
 import { PageLoader } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { formatDate, pct } from "@/utils/format";
@@ -69,9 +70,12 @@ export default function ScreeningsPage() {
           </div>
           <Select value={review} onChange={(e) => changeReview(e.target.value)} aria-label={t.results.reviewStatus}>
             <option value="">{t.results.reviewStatus}: {t.common.all}</option>
-            <option value="pending">{t.results.pending}</option>
-            <option value="confirmed">{t.results.confirmed}</option>
-            <option value="rejected">{t.results.rejected}</option>
+            <option value="pending">{t.review.statuses.pending}</option>
+            <option value="in_progress">{t.review.statuses.in_progress}</option>
+            <option value="confirmed">{t.review.statuses.confirmed}</option>
+            <option value="modified">{t.review.statuses.modified}</option>
+            <option value="rejected">{t.review.statuses.rejected}</option>
+            <option value="recapture_required">{t.review.statuses.recapture_required}</option>
           </Select>
           <Select value={stage} onChange={(e) => setStage(e.target.value)} aria-label={t.results.aiPrediction}>
             <option value="">{t.results.aiPrediction}: {t.common.all}</option>
@@ -131,7 +135,7 @@ export default function ScreeningsPage() {
                     <td className="text-xs text-slate-300">{s.prediction ? pct(s.prediction.confidence) : "—"}</td>
                     <td>
                       <Badge variant={reviewBadgeVariant(s.reviewStatus)}>
-                        {s.reviewStatus === "confirmed" ? t.results.confirmed : s.reviewStatus === "rejected" ? t.results.rejected : t.results.pending}
+                        {reviewStatusLabel(t, s.reviewStatus)}
                       </Badge>
                     </td>
                     <td className="text-right">

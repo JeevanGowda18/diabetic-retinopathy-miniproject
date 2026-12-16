@@ -6,6 +6,7 @@ import {
   BarChart3,
   BookOpen,
   ChevronDown,
+  ClipboardList,
   FileText,
   LayoutDashboard,
   LogOut,
@@ -19,6 +20,7 @@ import {
 import { useAuth, type Role } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Logo } from "@/components/brand/Logo";
 import { Badge } from "@/components/ui/Badge";
 
@@ -36,6 +38,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     { to: "/dashboard", label: t.nav.dashboard, icon: LayoutDashboard, end: true },
     { to: "/patients", label: t.nav.patients, icon: Users },
     { to: "/screenings", label: t.nav.screenings, icon: ScanEye },
+    { to: "/doctor-review", label: t.nav.doctorReview ?? "Doctor Review", icon: Stethoscope, roles: ["doctor", "admin"] },
+    { to: "/patient-guidance", label: t.nav.patientGuidance ?? "Patient Guidance", icon: ClipboardList, roles: ["staff", "doctor", "admin"] },
     { to: "/reports", label: t.nav.reports, icon: FileText },
     { to: "/staff", label: t.nav.staff, icon: Activity, roles: ["staff"] },
     { to: "/admin", label: t.nav.admin, icon: ShieldCheck, roles: ["admin"] },
@@ -169,6 +173,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
             <div className="flex items-center gap-2 sm:gap-3">
               <LanguageSwitcher />
+              {user && <NotificationBell />}
               {user && (
                 <div className="relative">
                   <button

@@ -14,7 +14,7 @@ from flask import Blueprint, jsonify, request
 
 from app.api.errors import auth_required, error_response, json_response, require_json
 from app.db import db
-from app.models import Patient, Screening, Report
+from app.models import Notification, Patient, Screening, Report
 
 bp = Blueprint("sync", __name__)
 
@@ -24,7 +24,8 @@ SYNC_STATUSES = {"pending", "syncing", "synced", "failed", "conflict"}
 def _sync_status_summary():
     """Build a summary of sync status across all synced tables."""
     summary = {}
-    for model, name in [(Patient, "patients"), (Screening, "screenings"), (Report, "reports")]:
+    for model, name in [(Patient, "patients"), (Screening, "screenings"),
+                        (Report, "reports"), (Notification, "notifications")]:
         total = db.session.query(model).count()
         if total == 0:
             summary[name] = {"total": 0, "pending": 0, "synced": 0, "failed": 0, "conflict": 0}
@@ -54,7 +55,8 @@ def sync_status():
 def sync_pending():
     """Get all records pending sync across all tables."""
     result = {}
-    for model, name in [(Patient, "patients"), (Screening, "screenings"), (Report, "reports")]:
+    for model, name in [(Patient, "patients"), (Screening, "screenings"),
+                        (Report, "reports"), (Notification, "notifications")]:
         pending = db.session.query(model).filter(model.sync_status == "pending").all()
         result[name] = [item.to_dict() for item in pending]
     return json_response(200, {"code": "OK", "data": {"pending": result}})
@@ -65,7 +67,8 @@ def sync_pending():
 def sync_conflicts():
     """Get all records with sync conflicts."""
     result = {}
-    for model, name in [(Patient, "patients"), (Screening, "screenings"), (Report, "reports")]:
+    for model, name in [(Patient, "patients"), (Screening, "screenings"),
+                        (Report, "reports"), (Notification, "notifications")]:
         conflicts = db.session.query(model).filter(model.sync_status == "conflict").all()
         result[name] = [item.to_dict() for item in conflicts]
     return json_response(200, {"code": "OK", "data": {"conflicts": result}})
@@ -94,7 +97,7 @@ def sync_sync():
     synced_count = 0
     failed_count = 0
 
-    for model in [Patient, Screening, Report]:
+    for model in [Patient, Screening, Report, Notification]:
         pending = db.session.query(model).filter(model.sync_status == "pending").all()
         for item in pending:
             try:
@@ -147,7 +150,8 @@ def sync_resolve_conflict():
     if resolution not in ("local", "remote"):
         return error_response(400, "Invalid resolution. Must be 'local' or 'remote'.", "VALIDATION_ERROR")
 
-    model_map = {"patients": Patient, "screenings": Screening, "reports": Report}
+    model_map = {"patients": Patient, "screenings": Screening, "reports": Report,
+                 "notifications": Notification}
     model = model_map[table_name]
 
     record = db.session.query(model).filter_by(id=record_id).first()
