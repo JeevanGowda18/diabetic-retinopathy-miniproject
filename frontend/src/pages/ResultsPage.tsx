@@ -11,6 +11,7 @@ import {
   FileText,
   Gauge,
   Languages,
+  Layers,
   Mail,
   MessageSquare,
   RefreshCw,
@@ -43,6 +44,7 @@ import { Textarea } from "@/components/ui/Textarea";
 import { Input } from "@/components/ui/Input";
 import { useToast } from "@/components/ui/Toast";
 import { GradCamViewer } from "@/components/results/GradCamViewer";
+import { AnatomicalAnalysis } from "@/components/results/AnatomicalAnalysis";
 import { ProbabilityBars } from "@/components/results/ProbabilityBars";
 import { reviewStatusLabel } from "@/utils/reviewStatus";
 import { formatBytes, formatDate, isValidEmail, pct, qualityVariant } from "@/utils/format";
@@ -287,19 +289,39 @@ export default function ResultsPage() {
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-[1.05fr_1fr]">
-        <Card>
-          <CardHeader title={t.results.gradcamTitle} subtitle={t.results.gradcamDesc} icon={<Brain size={18} />} />
-          <GradCamViewer
-            imageUrl={screening.imageUrl}
-            gradcamUrl={screening.gradcamPath}
-            alt={t.results.patientInfo}
-            opacityLabel={t.results.opacity}
-            originalLabel={t.results.original}
-            heatmapLabel={t.results.heatmap}
-            unavailableText={t.results.gradcamUnavailable}
-          />
-        </Card>
+      <div className="grid gap-4 lg:grid-cols-[1fr_1fr]">
+        <div className="space-y-4">
+          <Card>
+            <CardHeader title={t.results.gradcamTitle} subtitle={t.results.gradcamDesc} icon={<Brain size={18} />} />
+            <GradCamViewer
+              imageUrl={screening.imageUrl}
+              gradcamUrl={screening.gradcamPath}
+              alt={t.results.patientInfo}
+              opacityLabel={t.results.opacity}
+              originalLabel={t.results.original}
+              heatmapLabel={t.results.heatmap}
+              unavailableText={t.results.gradcamUnavailable}
+            />
+          </Card>
+
+          <Card>
+            <CardHeader
+              title={t.anatomy.title}
+              subtitle={t.anatomy.subtitle}
+              icon={<Layers size={18} />}
+              action={
+                <Badge variant="neutral" className="text-[10px]">
+                  {t.anatomy.referenceOnly}
+                </Badge>
+              }
+            />
+            <AnatomicalAnalysis
+              imageUrl={screening.imageUrl}
+              alt={t.results.patientInfo}
+              unavailableText={t.results.gradcamUnavailable}
+            />
+          </Card>
+        </div>
 
         <div className="space-y-4">
           <Card glow>
