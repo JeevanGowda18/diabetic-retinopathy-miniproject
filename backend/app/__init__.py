@@ -9,13 +9,19 @@ from app.migrations import run_migrations
 def create_app(config_name=None, register_cli=True):
     ensure_directories()
     app = Flask(__name__)
-    if config_name:
-        app.config.from_object(config_by_name[config_name.lower()])
-    else:
-        app.config.from_object(config_by_name["development"])
+
+    # Resolve the configuration name. ``config_name`` may be a string key
+    # (e.g. "development", "production") or None. Anything else is treated
+    # as "development" to avoid AttributeError on non-string values.
+    if config_name is None:
+        config_name = "development"
+    elif not isinstance(config_name, str):
+        config_name = "development"
+
+    app.config.from_object(config_by_name[config_name.lower()])
     app.config["SECRET_KEY"] = Config.SECRET_KEY
 
-    if (config_name or "").lower() == "production" and Config.SECRET_KEY in (
+    if config_name.lower() == "production" and Config.SECRET_KEY in (
         "", "dev-secret-key-change-me", "change_me_to_a_random_string_at_least_32_characters",
     ):
         raise RuntimeError(
