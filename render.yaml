@@ -1,17 +1,15 @@
 services:
   - type: web
-    name: dr-vision-ai-backend
+    name: dr-vision-ai-streamlit
     env: python
-    buildCommand: "cd frontend && npm install && npm run build && cd .. && pip install -r requirements.txt"
-    startCommand: "cd backend && python run.py --port $PORT --host 0.0.0.0"
+    buildCommand: "pip install -r backend/requirements.txt"
+    startCommand: "streamlit run streamlit_app.py --server.port $PORT --server.address 0.0.0.0"
     envVars:
       - key: APP_SECRET_KEY
         generateValue: true
       - key: FLASK_ENV
         value: production
-      - key: DATA_DIR
-        value: ./data
-      - key: DB_PATH
-        value: ./data/dr_vision_ai.db
+      - key: BACKEND_URL
+        value: https://diabetic-retinopathy-miniproject.onrender.com
       - key: FRONTEND_URL
         value: https://your-frontend.onrender.com
