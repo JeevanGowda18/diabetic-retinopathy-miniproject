@@ -11,11 +11,7 @@ services:
         value: production
       - key: DATA_DIR
         value: ./data
-      - key: MODEL_PATH
-        value: ./data/model/dr_vision_ai_model.pth
       - key: DB_PATH
         value: ./data/dr_vision_ai.db
-      - key: MODEL_URL
-        value: https://your-model-host.com/dr_vision_ai_model.pth
       - key: FRONTEND_URL
         value: https://your-frontend.onrender.com
