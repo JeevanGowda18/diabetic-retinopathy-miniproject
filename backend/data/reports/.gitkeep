@@ -1,0 +1,2 @@
+# Keep this directory in git so the data/reports folder exists after clone.
+# Generated PDF reports are NOT tracked.

@@ -29,9 +29,11 @@ def _path_env(key: str, default: Path) -> Path:
 class Config:
     """Base configuration."""
 
-    # Directories
+    # Directories — data lives inside backend/ so it is self-contained on
+    # deployment platforms (Render, etc.) where the repo root may not contain
+    # a sibling data/ directory. Can be overridden via the DATA_DIR env var.
     BASE_DIR = BASE_DIR
-    DATA_DIR = BASE_DIR.parent / "data"
+    DATA_DIR = _path_env("DATA_DIR", BASE_DIR / "data")
     UPLOAD_FOLDER = _path_env("UPLOAD_FOLDER", DATA_DIR / "uploads")
     GRADCAM_FOLDER = _path_env("GRADCAM_FOLDER", DATA_DIR / "gradcam")
     # Display-only enhanced (CLAHE + denoise) retinal previews for the doctor

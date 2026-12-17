@@ -1,0 +1,2 @@
+# Keep this directory in git so the data/gradcam folder exists after clone.
+# Grad-CAM heatmaps are NOT tracked.

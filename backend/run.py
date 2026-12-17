@@ -30,16 +30,30 @@ def main():
     app = create_app()
     app.config["TESTING"] = args.debug
 
-    if args.gunicorn:
+    # Warn if the model file is missing — the app will start but prediction
+    # endpoints will return an error until the model is provided.
+    if not Config.MODEL_PATH.exists():
+        print(
+            f"[WARNING] Model file not found at {Config.MODEL_PATH}. "
+            f"The server will start but AI prediction endpoints will return "
+            f"an error until the model is provided.",
+            file=sys.stderr,
+        )
+
+    if args.gunicorn or os.getenv("FLASK_ENV", "").lower() == "production":
         import subprocess
+
+        workers = int(os.getenv("GUNICORN_WORKERS", "2"))
+        timeout = int(os.getenv("GUNICORN_TIMEOUT", "120"))
         cmd = [
             "python", "-m", "gunicorn",
             "--bind", f"{args.host}:{args.port}",
-            "--workers", os.getenv("GUNICORN_WORKERS", "1"),
-            "--timeout", os.getenv("GUNICORN_TIMEOUT", "120"),
+            "--workers", str(workers),
+            "--timeout", str(timeout),
+            "--worker-class", "sync",
             "app:create_app",
         ]
-        print("[run] Starting gunicorn:", " ".join(cmd))
+        print(f"[run] Starting gunicorn: {' '.join(cmd)}")
         subprocess.run(cmd, cwd=BACKEND_DIR, check=True)
         return 0
 

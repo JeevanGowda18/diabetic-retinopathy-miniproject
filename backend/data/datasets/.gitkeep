@@ -1,0 +1,2 @@
+# Keep this directory in git so the data/datasets folder exists after clone.
+# Training datasets are NOT tracked.

@@ -1,0 +1,3 @@
+# Keep this directory in git so the data/model folder exists after clone.
+# The actual model file (dr_vision_ai_model.pth) is NOT tracked — add it here
+# manually for local development or deployment.
