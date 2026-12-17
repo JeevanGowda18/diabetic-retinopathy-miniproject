@@ -3,17 +3,15 @@ services:
     name: dr-vision-ai-backend
     env: python
     buildCommand: "pip install -r requirements.txt"
-    startCommand: "python run.py"
+    startCommand: "cd backend && python run.py --port $PORT --host 0.0.0.0"
     envVars:
       - key: APP_SECRET_KEY
         generateValue: true
       - key: FLASK_ENV
         value: production
-      - key: USE_GUNICORN
-        value: "true"
       - key: DATA_DIR
-        value: ./backend/data
+        value: ./data
       - key: DB_PATH
-        value: ./backend/data/dr_vision_ai.db
+        value: ./data/dr_vision_ai.db
       - key: FRONTEND_URL
         value: https://your-frontend.onrender.com

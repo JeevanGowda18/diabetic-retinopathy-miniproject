@@ -3,7 +3,9 @@
 Usage:
     python run.py                 # development server (default)
     python run.py --port 8000 --debug
-    python run.py --gunicorn      # production via gunicorn
+
+Binds to $PORT (Render assigns this automatically) so Render's health check
+can reach the app immediately.
 """
 import argparse
 import os
@@ -21,10 +23,9 @@ from app.ensure_runtime import ensure_model, ensure_runtime_dirs  # noqa: E402
 
 def main():
     parser = argparse.ArgumentParser(description="DR Vision AI backend")
-    parser.add_argument("--host", default=os.getenv("HOST", "127.0.0.1"))
+    parser.add_argument("--host", default=os.getenv("HOST", "0.0.0.0"))
     parser.add_argument("--port", type=int, default=int(os.getenv("PORT", 5050)))
     parser.add_argument("--debug", action="store_true")
-    parser.add_argument("--gunicorn", action="store_true", help="Run under gunicorn (production)")
     args = parser.parse_args()
 
     ensure_directories()
@@ -46,23 +47,6 @@ def main():
             f"an error until the model is provided.",
             file=sys.stderr,
         )
-
-    if args.gunicorn or os.getenv("FLASK_ENV", "").lower() == "production":
-        import subprocess
-
-        workers = int(os.getenv("GUNICORN_WORKERS", "2"))
-        timeout = int(os.getenv("GUNICORN_TIMEOUT", "120"))
-        cmd = [
-            "python", "-m", "gunicorn",
-            "--bind", f"{args.host}:{args.port}",
-            "--workers", str(workers),
-            "--timeout", str(timeout),
-            "--worker-class", "sync",
-            "app:create_app",
-        ]
-        print(f"[run] Starting gunicorn: {' '.join(cmd)}")
-        subprocess.run(cmd, cwd=BACKEND_DIR, check=True)
-        return 0
 
     print(f"[run] DR Vision AI backend starting on http://{args.host}:{args.port}")
     print(f"[run] Upload folder: {Config.UPLOAD_FOLDER}")
