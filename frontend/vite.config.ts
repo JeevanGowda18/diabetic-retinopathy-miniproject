@@ -26,7 +26,7 @@ export default defineConfig({
     fs: { allow: [resolve("../../")] },
   },
   build: {
-    outDir: "dist",
+    outDir: "../backend/dist",
     sourcemap: true,
     chunkSizeWarningLimit: 600,
   },

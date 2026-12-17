@@ -1,9 +1,15 @@
 """DR Vision AI backend — Flask application factory."""
+import os
+from pathlib import Path
+
 from flask import Flask
 
+from app.api.errors import error_response
 from app.config import Config, config_by_name, ensure_directories
 from app.db import db
 from app.migrations import run_migrations
+
+BACKEND_DIR = Path(__file__).resolve().parent
 
 
 def create_app(config_name=None, register_cli=True):
@@ -66,6 +72,35 @@ def create_app(config_name=None, register_cli=True):
     # ---- Static file serving for uploads/gradcam/reports (authenticated)
     from app import static_views
     static_views.register_static_routes(app)
+
+    # ---- Serve the built frontend (React/Vite) for all non-API routes
+    # This enables React Router client-side navigation and serves the SPA.
+    from flask import send_from_directory
+
+    _frontend_dist = os.path.join(BACKEND_DIR, "dist")
+    _frontend_index = os.path.join(_frontend_dist, "index.html")
+
+    @app.route("/<path:path>")
+    def _serve_frontend(path):
+        # Never intercept API routes — let the blueprints handle them.
+        if path.startswith("api/"):
+            return error_response(404, "Endpoint not found.", "NOT_FOUND")
+
+        # Serve static assets (JS, CSS, images) from the dist folder.
+        static_path = os.path.join(_frontend_dist, path)
+        if os.path.isfile(static_path):
+            return send_from_directory(_frontend_dist, path)
+
+        # Everything else (React Router routes) serves index.html.
+        if os.path.isfile(_frontend_index):
+            return send_from_directory(_frontend_dist, "index.html")
+
+        # Fallback if the frontend hasn't been built yet.
+        return error_response(
+            404,
+            "Frontend not built. Run `npm run build` in the frontend folder.",
+            "NOT_FOUND",
+        )
 
     # ---- Create tables
     with app.app_context():
