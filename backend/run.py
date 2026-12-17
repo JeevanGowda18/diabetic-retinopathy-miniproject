@@ -16,6 +16,7 @@ os.chdir(BACKEND_DIR)  # keep relative paths consistent
 
 from app import create_app  # noqa: E402
 from app.config import Config, ensure_directories  # noqa: E402
+from app.ensure_runtime import ensure_model, ensure_runtime_dirs  # noqa: E402
 
 
 def main():
@@ -27,6 +28,12 @@ def main():
     args = parser.parse_args()
 
     ensure_directories()
+    ensure_runtime_dirs(
+        [Config.UPLOAD_FOLDER, Config.GRADCAM_FOLDER,
+         Config.ENHANCED_FOLDER, Config.REPORT_FOLDER]
+    )
+    ensure_model(Config.MODEL_PATH, os.getenv("MODEL_URL"))
+
     app = create_app()
     app.config["TESTING"] = args.debug
 
