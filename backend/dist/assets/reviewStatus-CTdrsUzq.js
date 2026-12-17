@@ -1,0 +1,2 @@
+function e(e,t){let n=t??`pending`,r=e?.review?.statuses?.[n];return typeof r==`string`?r:{pending:`Pending Doctor Review`,in_progress:`Under Review`,confirmed:`Confirmed by Doctor`,modified:`Modified by Doctor`,rejected:`Rejected by Doctor`,recapture_required:`Recapture Required`}[n]??`Pending Doctor Review`}function t(e,t){let n=t??`pending`,r=e?.review?.hints?.[n];return typeof r==`string`?r:``}export{e as n,t};
+//# sourceMappingURL=reviewStatus-CTdrsUzq.js.map
