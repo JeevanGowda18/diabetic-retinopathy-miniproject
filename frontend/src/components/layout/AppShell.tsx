@@ -20,6 +20,7 @@ import {
 import { useAuth, type Role } from "@/auth/AuthProvider";
 import { useI18n } from "@/i18n/I18nProvider";
 import { LanguageSwitcher } from "@/components/ui/LanguageSwitcher";
+import { ConnectionIndicator } from "@/components/ui/ConnectionIndicator";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { Logo } from "@/components/brand/Logo";
 import { Badge } from "@/components/ui/Badge";
@@ -172,6 +173,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
             </div>
 
             <div className="flex items-center gap-2 sm:gap-3">
+              <ConnectionIndicator />
               <LanguageSwitcher />
               {user && <NotificationBell />}
               {user && (

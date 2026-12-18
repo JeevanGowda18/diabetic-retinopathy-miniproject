@@ -12,6 +12,7 @@ import base64
 import json
 import os
 import smtplib
+import socket
 import time
 import urllib.parse
 from email.message import EmailMessage
@@ -122,6 +123,25 @@ def check_mail_configured(token_data: dict | None = None) -> tuple[bool, str]:
     if Config.MAIL_SERVER in ("", None):
         return False, "Email is not configured: MAIL_SERVER is missing."
     return True, ""
+
+
+def check_mail_server_reachable(timeout: float = 5.0) -> tuple[bool, str | None]:
+    """Pre-flight connectivity check against the configured mail server.
+
+    Fails fast (a few seconds) when the machine has no internet access so the
+    caller can return a clear offline message instead of burning the full
+    SMTP timeout multiplied by MAX_RETRIES. Returns (reachable, error).
+    """
+    try:
+        with socket.create_connection((Config.MAIL_SERVER, Config.MAIL_PORT), timeout=timeout):
+            return True, None
+    except OSError as exc:
+        return False, f"{type(exc).__name__}: {exc}"
+
+
+# Errors that mean "the network is not there" — retrying cannot help, so the
+# send loop aborts immediately instead of waiting for more timeouts.
+_NETWORK_ERRORS = (socket.gaierror, ConnectionError, TimeoutError)
 
 
 # ───── HTML / plain-text templates ─────
@@ -284,6 +304,26 @@ def send_screening_report_email(
         log = _log_email(recipient, patient_id, report_id, "failed", msg, 0) if log_entry else None
         return {"status": "failed", "message": msg, "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None, "tokenDataUsed": False}
 
+    # Offline fast-fail: never pretend an external service succeeded, and never
+    # hang the request on SMTP timeouts when there is no connectivity.
+    reachable, net_error = check_mail_server_reachable()
+    if not reachable:
+        offline_msg = (
+            f"Email unavailable offline: cannot reach mail server "
+            f"{Config.MAIL_SERVER}:{Config.MAIL_PORT} ({net_error}). "
+            f"No internet connection. The report PDF is saved locally and can be "
+            f"downloaded now or emailed later when connectivity is restored."
+        )
+        log = _log_email(recipient, patient_id, report_id, "failed", offline_msg, 0) if log_entry else None
+        return {
+            "status": "failed",
+            "offline": True,
+            "message": offline_msg,
+            "emailLogId": getattr(log, "id", None),
+            "log": log.to_dict() if log else None,
+            "tokenDataUsed": False,
+        }
+
     html = _html_template(recipient, patient_name, screening_id, report_id, generated_at)
     plain = _plain_text(recipient, patient_name, screening_id, report_id, generated_at)
 
@@ -322,6 +362,13 @@ def send_screening_report_email(
                 _send_via_smtp(msg)
             log = _log_email(email, patient_id, report_id, "sent", None, attempt - 1) if log_entry else None
             return {"status": "sent", "message": f"Email sent to {email}.", "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None, "tokenDataUsed": token_used}
+        except _NETWORK_ERRORS as exc:
+            # DNS failure / connection refused / timeout: the network is gone.
+            # Retrying would only add more timeouts, so stop immediately and
+            # report honestly that delivery failed.
+            last_error = f"{type(exc).__name__}: {exc}"
+            traceback.print_exc()
+            break
         except Exception as exc:  # noqa: BLE001
             last_error = f"{type(exc).__name__}: {exc}"
             traceback.print_exc()

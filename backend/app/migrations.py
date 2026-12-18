@@ -3,7 +3,6 @@ from sqlalchemy import text
 
 from app.db import db
 
-
 def _column_exists(conn, table, column):
     """Check if a column exists in a SQLite table."""
     result = conn.execute(
@@ -38,7 +37,7 @@ def run_migrations():
         if _column_exists(conn, "patients", "id"):
             if not _column_exists(conn, "patients", "sync_status"):
                 conn.execute(text(
-                    "ALTER TABLE patients ADD COLUMN sync_status VARCHAR(20) DEFAULT 'synced' NOT NULL"
+                    "ALTER TABLE patients ADD COLUMN sync_status VARCHAR(20) DEFAULT 'pending' NOT NULL"
                 ))
             if not _column_exists(conn, "patients", "synced_at"):
                 conn.execute(text("ALTER TABLE patients ADD COLUMN synced_at DATETIME"))
@@ -53,7 +52,7 @@ def run_migrations():
         if _column_exists(conn, "screenings", "id"):
             if not _column_exists(conn, "screenings", "sync_status"):
                 conn.execute(text(
-                    "ALTER TABLE screenings ADD COLUMN sync_status VARCHAR(20) DEFAULT 'synced' NOT NULL"
+                    "ALTER TABLE screenings ADD COLUMN sync_status VARCHAR(20) DEFAULT 'pending' NOT NULL"
                 ))
             if not _column_exists(conn, "screenings", "synced_at"):
                 conn.execute(text("ALTER TABLE screenings ADD COLUMN synced_at DATETIME"))
@@ -71,7 +70,7 @@ def run_migrations():
         if _column_exists(conn, "reports", "id"):
             if not _column_exists(conn, "reports", "sync_status"):
                 conn.execute(text(
-                    "ALTER TABLE reports ADD COLUMN sync_status VARCHAR(20) DEFAULT 'synced' NOT NULL"
+                    "ALTER TABLE reports ADD COLUMN sync_status VARCHAR(20) DEFAULT 'pending' NOT NULL"
                 ))
             if not _column_exists(conn, "reports", "synced_at"):
                 conn.execute(text("ALTER TABLE reports ADD COLUMN synced_at DATETIME"))
@@ -122,7 +121,7 @@ def run_migrations():
                 ("dedupe_key", "VARCHAR(180)"),
                 ("created_at", "DATETIME"),
                 # Offline-first sync columns
-                ("sync_status", "VARCHAR(20) DEFAULT 'synced' NOT NULL"),
+                ("sync_status", "VARCHAR(20) DEFAULT 'pending' NOT NULL"),
                 ("synced_at", "DATETIME"),
                 ("sync_error", "TEXT"),
                 ("version", "INTEGER DEFAULT 1"),
@@ -134,5 +133,21 @@ def run_migrations():
                     ))
         if not _table_exists(conn, "notification_reads"):
             db.metadata.tables["notification_reads"].create(bind=db.engine, checkfirst=True)
+
+        # Honest-sync correction: this deployment historically marked records
+        # as 'synced' without ever uploading them anywhere. When no remote
+        # endpoint is configured (SYNC_REMOTE_URL empty), a record cannot be
+        # genuinely synced, so any 'synced' row is corrected back to 'pending'.
+        # The statement is idempotent, and it is skipped entirely when a remote
+        # IS configured so genuinely synchronized rows are never rewritten.
+        from app.config import Config as _Config
+        if not _Config.SYNC_REMOTE_URL:
+            for table in ("patients", "screenings", "reports", "notifications"):
+                if _table_exists(conn, table) and _column_exists(conn, table, "sync_status"):
+                    conn.execute(text(
+                        f"UPDATE {table} SET sync_status = 'pending', synced_at = NULL, "
+                        f"sync_error = 'Corrected: never uploaded to a remote server.' "
+                        f"WHERE sync_status = 'synced'"
+                    ))
 
         conn.commit()

@@ -63,6 +63,12 @@ class Config:
     MAIL_STARTTLS = _bool("MAIL_STARTTLS", True)
     MAIL_SSL = _bool("MAIL_SSL", False)
 
+    # Remote synchronization (optional). Empty by default: this deployment is
+    # local-first and records are NEVER marked synced unless a real remote
+    # endpoint accepts them.
+    SYNC_REMOTE_URL = os.getenv("SYNC_REMOTE_URL", "").strip().rstrip("/")
+    SYNC_TIMEOUT_SECONDS = int(os.getenv("SYNC_TIMEOUT_SECONDS", 10))
+
     # Security
     TOKEN_EXPIRY_HOURS = int(os.getenv("TOKEN_EXPIRY_HOURS", 24))
     PASSWORD_MIN_LENGTH = int(os.getenv("PASSWORD_MIN_LENGTH", 8))

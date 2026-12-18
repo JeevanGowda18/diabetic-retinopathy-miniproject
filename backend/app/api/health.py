@@ -1,4 +1,6 @@
 """Lightweight public health endpoint for containers/probes."""
+import socket
+import time
 from flask import Blueprint, jsonify
 
 from app.config import Config
@@ -7,6 +9,65 @@ from pathlib import Path
 from sqlalchemy import text
 
 bp = Blueprint("health", __name__)
+
+# Cache for the internet probe so periodic UI polling never hammers DNS or
+# burns timeouts: {epoch_seconds: bool}
+_INTERNET_PROBE_CACHE: dict = {"at": 0.0, "internet": None}
+_PROBE_TTL_SECONDS = 15
+_PROBE_TIMEOUT_SECONDS = 2.0
+# Well-known public IPs used as connectivity probes (port 443 / 53). Probing
+# by IP avoids depending on DNS, which also fails when offline.
+_PROBE_TARGETS = (("1.1.1.1", 443), ("8.8.8.8", 53))
+
+
+def probe_internet(timeout: float = _PROBE_TIMEOUT_SECONDS) -> bool:
+    """Return True when this machine can reach the public internet.
+
+    Used only for feature availability (email / remote sync) — never for
+    core screening, which works fully offline. Results are cached for a
+    short TTL.
+    """
+    now = time.time()
+    cached = _INTERNET_PROBE_CACHE["internet"]
+    if cached is not None and now - _INTERNET_PROBE_CACHE["at"] < _PROBE_TTL_SECONDS:
+        return cached
+
+    reachable = False
+    for host, port in _PROBE_TARGETS:
+        try:
+            with socket.create_connection((host, port), timeout=timeout):
+                reachable = True
+                break
+        except OSError:
+            continue
+
+    _INTERNET_PROBE_CACHE["at"] = now
+    _INTERNET_PROBE_CACHE["internet"] = reachable
+    return reachable
+
+
+@bp.route("/connectivity", methods=["GET"])
+def connectivity():
+    """Report internet availability separately from backend availability.
+
+    The backend answering this endpoint proves the local server is up; the
+    ``internet`` field reports whether outbound connectivity exists (for
+    email / remote synchronization). Offline screening never depends on it.
+    """
+    from datetime import datetime, timezone
+    internet = probe_internet()
+    return jsonify({
+        "backend": "reachable",
+        "internet": internet,
+        "internetMessage": (
+            "Internet connection available."
+            if internet else
+            "No internet connection. Local screening, reports and records "
+            "continue to work; email delivery and remote sync are unavailable."
+        ),
+        "remoteSyncConfigured": bool(Config.SYNC_REMOTE_URL),
+        "checkedAt": datetime.now(timezone.utc).isoformat(),
+    }), 200
 
 
 @bp.route("", methods=["GET"])

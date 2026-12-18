@@ -122,7 +122,7 @@ class Patient(db.Model):
     updated_at = db.Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
 
     # Sync fields for offline-first support
-    sync_status = db.Column(String(20), default="synced", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
+    sync_status = db.Column(String(20), default="pending", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
     synced_at = db.Column(DateTime(timezone=True), nullable=True)
     sync_error = db.Column(Text, nullable=True)
     version = db.Column(Integer, default=1, nullable=False)  # for conflict detection
@@ -180,7 +180,7 @@ class Screening(db.Model):
     doctor_notes = db.Column(Text, nullable=True)
 
     # Sync fields for offline-first support
-    sync_status = db.Column(String(20), default="synced", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
+    sync_status = db.Column(String(20), default="pending", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
     synced_at = db.Column(DateTime(timezone=True), nullable=True)
     sync_error = db.Column(Text, nullable=True)
     version = db.Column(Integer, default=1, nullable=False)  # for conflict detection
@@ -357,7 +357,7 @@ class Report(db.Model):
     reviewed_at = db.Column(DateTime(timezone=True), nullable=True)
 
     # Sync fields for offline-first support
-    sync_status = db.Column(String(20), default="synced", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
+    sync_status = db.Column(String(20), default="pending", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
     synced_at = db.Column(DateTime(timezone=True), nullable=True)
     sync_error = db.Column(Text, nullable=True)
     remote_id = db.Column(String(100), nullable=True, index=True)  # remote system ID
@@ -600,7 +600,7 @@ class Notification(db.Model):
     patient = db.relationship("Patient")
 
     # Sync fields for offline-first support
-    sync_status = db.Column(String(20), default="synced", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
+    sync_status = db.Column(String(20), default="pending", nullable=False, index=True)  # pending/syncing/synced/failed/conflict
     synced_at = db.Column(DateTime(timezone=True), nullable=True)
     sync_error = db.Column(Text, nullable=True)
     version = db.Column(Integer, default=1, nullable=False)  # for conflict detection

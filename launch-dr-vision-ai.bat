@@ -1,201 +1,159 @@
 @echo off
-setlocal disabledelayedexpansion
-
+setlocal
 REM ============================================================
-REM  DR Vision AI - Launcher (DRVisionAICNN Primary)
-REM  Starts the Flask backend which loads DRVisionAICNN as the primary AI model.
-REM  Then starts the frontend and opens the application.
+REM  DR Vision AI - Local Offline Launcher
+REM
+REM  Starts the existing Flask backend on 127.0.0.1:5050 using the
+REM  project's own .venv, verifies the real DRVisionAICNN checkpoint,
+REM  waits for /api/health and /api/health/ready, then opens the
+REM  local website. Works with Wi-Fi / internet disabled.
+REM
+REM  Nothing is ever downloaded: if a dependency or the model is
+REM  missing, this script reports it clearly and stops.
 REM ============================================================
 
-REM Get project root
-set "FULL_PATH=%~f0"
+REM --- 1. Locate the project directory reliably (this file's folder) ---
 set "PROJECT_ROOT=%~dp0"
 if "%PROJECT_ROOT:~-1%"=="\" set "PROJECT_ROOT=%PROJECT_ROOT:~0,-1%"
-
 set "BACKEND_DIR=%PROJECT_ROOT%\backend"
 set "FRONTEND_DIR=%PROJECT_ROOT%\frontend"
-
+set "BACKEND_PY=%BACKEND_DIR%\.venv\Scripts\python.exe"
 set "BACKEND_PORT=5050"
-set "FRONTEND_PORT=5173"
-set "KERAS_BACKEND=torch"
-set "BACKEND_URL=http://127.0.0.1:%BACKEND_PORT%"
-set "FRONTEND_URL=http://localhost:%FRONTEND_PORT%"
 set "APP_URL=http://127.0.0.1:%BACKEND_PORT%"
+set "HEALTH_URL=%APP_URL%/api/health"
+set "READY_URL=%APP_URL%/api/health/ready"
+set "KERAS_BACKEND=torch"
 
 cls
 echo.
-echo DR Vision AI - Launcher (DRVisionAICNN Primary)
-echo ------------------------------------------------------
-echo   Project: %PROJECT_ROOT%
-echo   Backend URL: %BACKEND_URL%
+echo ============================================================
+echo  DR Vision AI - Local Offline Launcher
+echo ============================================================
+echo   Project : %PROJECT_ROOT%
+echo   Backend : %APP_URL%
 echo.
 
-REM ============================================================
-REM STAGE 1: Initialize Python environment
-REM ============================================================
+REM --- 2. Verify the existing virtual environment ---
+if exist "%BACKEND_PY%" goto VENV_OK
+echo [ERROR] Virtual environment not found:
+echo         %BACKEND_PY%
 echo.
-echo [STAGE 1] Initializing Python environment...
+echo         Create it once (while online):
+echo           cd backend
+echo           python -m venv .venv
+echo           .venv\Scripts\pip install -r requirements.txt
 echo.
+pause
+exit /b 1
+:VENV_OK
+echo [OK] Virtual environment: backend\.venv
 
-REM Activate virtual environment
-if exist "%BACKEND_DIR%\.venv\Scripts\python.exe" (
-    call "%BACKEND_DIR%\.venv\Scripts\activate"
-    echo   Virtual environment activated.
-) else (
-    echo [ERROR] Virtual environment not found at %BACKEND_DIR%\.venv
+REM --- 3. Verify required dependencies and the model checkpoint (offline) ---
+echo.
+echo [1/4] Running offline preflight (dependencies + model checkpoint)...
+"%BACKEND_PY%" "%BACKEND_DIR%\scripts\offline_preflight.py"
+if errorlevel 1 (
+    echo.
+    echo [ERROR] Preflight failed - see the [ERROR] lines above.
+    echo         Nothing was downloaded. Fix the reported issue and run this
+    echo         launcher again.
+    echo.
     pause
     exit /b 1
 )
 
-REM Verify PyTorch is available
-echo   Verifying PyTorch...
-python -c "import torch; print(f'torch {torch.__version__} loaded')" 2>nul
+REM --- 4. Reuse an already-running backend if it answers ---
+echo.
+echo [2/4] Checking whether the backend is already running...
+powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Uri '%HEALTH_URL%' -TimeoutSec 2 -ErrorAction Stop; if ($r.status -eq 'ok') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+if not errorlevel 1 (
+    echo [OK] Backend already running on port %BACKEND_PORT% - reusing it.
+    goto WAIT_READY
+)
+
+REM --- 5. Start the Flask backend locally (no internet required) ---
+echo.
+echo [3/4] Starting Flask backend on port %BACKEND_PORT%...
+start "DR Vision AI - Backend" /min "%BACKEND_PY%" "%BACKEND_DIR%\run.py" --port %BACKEND_PORT%
 if errorlevel 1 (
-    echo [WARNING] PyTorch not found, installing...
-    call .venv\Scripts\pip install torch torchvision timm transformers -q 2>nul
-    if errorlevel 1 (
-        echo [ERROR] Failed to install PyTorch packages.
-        pause
-        exit /b 1
-    )
-)
-echo   PyTorch OK.
-
-REM Change to backend directory
-cd /d "%BACKEND_DIR%"
-
-echo.
-echo [STAGE 2] Verifying DRVisionAICNN model...
-echo   Checking model checkpoint availability...
-
-REM Check if the DRVisionAICNN checkpoint exists
-if exist "%BACKEND_DIR%\%MODEL_PATH%" (
-    echo   Model checkpoint found: %MODEL_PATH%
-) else (
-    echo.
-    echo [WARNING] Model checkpoint not at default path.
-    echo   Looking for any .pth file in data/model...
-    dir "%BACKEND_DIR%\data\model\*.pth" /b 2>nul | findstr . && echo   Found alternative checkpoint
+    echo [ERROR] Could not start the backend process.
+    pause
+    exit /b 1
 )
 
+:WAIT_READY
+REM --- 6. Wait for /api/health, then for /api/health/ready ---
 echo.
-echo [STAGE 2] Starting DR Vision AI Flask Backend...
-echo   The backend will load DRVisionAICNN as the primary AI model.
-echo.
-
-start "DRV-Backend" /min cmd /c "cd /d "%BACKEND_DIR%"" && set KERAS_BACKEND=torch && python run.py --port %BACKEND_PORT%"
-
-REM Wait for backend to become healthy
-echo.
-echo   Waiting for backend health endpoint...
-set "backend_ready=0"
-for /L %%i in (1,1,120) do (
-    powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Uri 'http://127.0.0.1:%BACKEND_PORT%/api/health/ready' -TimeoutSec 2 -ErrorAction Stop; exit 0 } catch { exit 1 }" >nul 2>&1
-    if not errorlevel 1 (
-        set "backend_ready=1"
-        echo   Backend is healthy and ready!
-        goto BACKEND_READY
-    )
-    if %%i LSS 10 (
-        echo   still starting... (%%i/120)
-    ) else if %%i LSS 60 (
-        echo   waiting... (%%i/120)
-    ) else (
-        echo   still waiting... (%%i/120)
-    )
-    timeout /t 3 >nul
-)
-
-:BACKEND_READY
-if "%backend_ready%"=="0" (
-    echo.
-    echo [ERROR] Backend did not become healthy within 5 minutes.
-    echo         Model may have failed to load.
-    echo         Check the backend window for details.
-    goto MAIN_FINALIZE
-)
-
-echo.
-echo   Backend is running with DRVisionAICNN as the primary AI engine.
-echo.
-
-REM ============================================================
-REM STAGE 3: Start Frontend
-REM ============================================================
-echo.
-echo [STAGE 3] Starting Frontend...
-echo.
-
-if exist "%BACKEND_DIR%\dist\index.html" (
-    echo   Built frontend found - using backend-served app for fast startup.
-    echo   Run npm run dev in frontend folder only if you need hot-reload.
-    set "FRONTEND_SKIPPED_BUILT=1"
-    goto FRONTEND_DONE
-)
-
-echo   Starting frontend dev server...
-start "DRV-Frontend" /min cmd /c "cd /d "%FRONTEND_DIR%"" && npm run dev"
-
-REM Wait for frontend
-set "frontend_ready=0"
+echo [4/4] Waiting for %HEALTH_URL% ...
+set "health_ok=0"
 for /L %%i in (1,1,60) do (
-    powershell -NoProfile -Command "try { $r = Invoke-WebRequest -Uri 'http://localhost:%FRONTEND_PORT%' -TimeoutSec 2 -ErrorAction Stop; exit 0 } catch { exit 1 }" >nul 2>&1
+    powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Uri '%HEALTH_URL%' -TimeoutSec 2 -ErrorAction Stop; if ($r.status -eq 'ok') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
     if not errorlevel 1 (
-        set "frontend_ready=1"
-        echo   Frontend is ready!
-        goto FRONTEND_READY
-    )
-    if %%i LSS 10 (
-        echo   still starting... (%%i/60)
-    ) else (
-        echo   waiting... (%%i/60)
+        set "health_ok=1"
+        goto HEALTH_OK
     )
     timeout /t 2 >nul
 )
+:HEALTH_OK
+if "%health_ok%"=="0" (
+    echo.
+    echo [ERROR] /api/health did not respond within 2 minutes.
+    echo         Open the "DR Vision AI - Backend" window to see the error.
+    echo         Common causes: port %BACKEND_PORT% blocked, or a broken dependency.
+    echo.
+    pause
+    exit /b 1
+)
+echo [OK] /api/health responded.
 
-:FRONTEND_READY
-if "%frontend_ready%"=="0" (
-    echo [WARNING] Frontend did not respond within 2 minutes.
-    echo         It may still be starting - check the frontend window.
+echo   Waiting for %READY_URL% (database + AI model)...
+set "ready_ok=0"
+for /L %%i in (1,1,90) do (
+    powershell -NoProfile -Command "try { $r = Invoke-RestMethod -Uri '%READY_URL%' -TimeoutSec 3 -ErrorAction Stop; if ($r.status -eq 'ready') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+    if not errorlevel 1 (
+        set "ready_ok=1"
+        goto READY_OK
+    )
+    timeout /t 2 >nul
+)
+:READY_OK
+if "%ready_ok%"=="0" (
+    echo.
+    echo [WARNING] /api/health/ready is not ready yet.
+    echo           The server is up but a dependency reports not-ready
+    echo           (database or AI model). The "Backend" window shows which.
+    echo           The site will still open; screening may be unavailable.
+) else (
+    echo [OK] /api/health/ready reports status=ready (database + DRVisionAICNN).
 )
 
-:FRONTEND_DONE
-if defined FRONTEND_ALREADY_RUNNING if not defined FRONTEND_SKIPPED_BUILT echo Frontend already running - skipping startup.
-
-REM ============================================================
-REM STAGE 4: Open Browser
-REM ============================================================
+REM --- 7. Verify the built frontend exists (served by the backend) ---
 echo.
-echo [STAGE 4] Opening Application...
-echo.
+if exist "%BACKEND_DIR%\dist\index.html" (
+    echo [OK] Frontend build found: backend\dist
+) else (
+    echo [WARNING] Frontend build missing: backend\dist\index.html
+    echo           The API works, but the UI will not be served.
+    echo           Rebuild once: cd frontend ^&^& npm.cmd run build
+)
 
-echo Opening browser to %APP_URL%...
+REM --- 8. Open the local website ---
+echo.
+echo Opening %APP_URL% ...
 start "" "%APP_URL%"
 
-REM Wait a moment for browser to open
-timeout /t 3 >nul
-
-REM ============================================================
-REM FINAL SUMMARY
-REM ============================================================
 echo.
 echo ============================================================
-echo DR Vision AI is running!
+echo  DR Vision AI is running locally (internet not required).
 echo ============================================================
+echo   App URL     : %APP_URL%
+echo   Health      : %HEALTH_URL%
+echo   Readiness   : %READY_URL%
+echo   AI Model    : DRVisionAICNN (384x384, CPU, 5 classes)
 echo.
-echo  AI Model: DRVisionAICNN (dr-lightweight-cnn-v1) - PRIMARY
-echo  Classes: 5 (No DR, Mild NPDR, Moderate NPDR, Severe NPDR, Proliferative DR)
-echo  Inference: CPU ~3-5s per image
-echo  Backend:   Running on port %BACKEND_PORT%
-echo  Health:    %BACKEND_URL%/api/health/ready
-echo  Frontend:  %FRONTEND_URL%
-echo  App:       %APP_URL%
-echo.
-echo  The application uses DRVisionAICNN as the primary AI engine.
-echo  EfficientNetB0+CBAM and RETFound are removed from the active prediction path.
-echo.
-echo  To stop: Close the backend and frontend windows.
-echo  The backend window will show DRVisionAICNN startup logs.
+echo   Internet is only needed for: email delivery and remote sync.
+echo   To stop: close the "DR Vision AI - Backend" window.
+echo ============================================================
 echo.
 pause
 endlocal
