@@ -296,6 +296,8 @@ export default function ResultsPage() {
             <GradCamViewer
               imageUrl={screening.imageUrl}
               gradcamUrl={screening.gradcamPath}
+              heatmapUrl={screening.gradcamHeatmapPath}
+              explanation={screening.gradcamExplanation}
               alt={t.results.patientInfo}
               opacityLabel={t.results.opacity}
               originalLabel={t.results.original}

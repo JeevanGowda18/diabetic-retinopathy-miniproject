@@ -41,6 +41,8 @@ class Config:
     ENHANCED_FOLDER = _path_env("ENHANCED_FOLDER", DATA_DIR / "enhanced")
     REPORT_FOLDER = _path_env("REPORT_FOLDER", DATA_DIR / "reports")
     MODEL_PATH = _path_env("MODEL_PATH", DATA_DIR / "model" / "dr_vision_ai_model.pth")
+    MODEL_WEIGHTS_PATH = _path_env("MODEL_WEIGHTS_PATH", DATA_DIR / "model" / "dr_vision_ai_model.pth")
+    MODEL_METRICS_PATH = _path_env("MODEL_METRICS_PATH", DATA_DIR / "model" / "evaluation_report.json")
     DB_PATH = _path_env("DB_PATH", DATA_DIR / "dr_vision_ai.db")
 
     # Flask

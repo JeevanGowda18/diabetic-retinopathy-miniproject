@@ -1,0 +1,17 @@
+[
+  {
+    "epoch": 1,
+    "train_loss": 1.6739365234971046,
+    "train_acc": 0.265625,
+    "val_loss": 1.7647456328074138,
+    "val_accuracy": 0.041666666666666664,
+    "val_balanced_accuracy": 0.2,
+    "val_precision_macro": 0.008333333333333333,
+    "val_recall_macro": 0.2,
+    "val_f1_macro": 0.016,
+    "val_roc_auc_ovr_macro": 0.5033895771747434,
+    "lr": 0.001,
+    "epoch_seconds": 21.4,
+    "process_rss_mb": 437.4
+  }
+]

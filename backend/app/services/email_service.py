@@ -1,13 +1,19 @@
-"""Email service for DR Vision AI (Gmail SMTP).
+"""Email service for DR Vision AI (Gmail OAuth 2.0 + SMTP fallback).
 
-- Secure credential management (App Password required; never logged or
-  exposed to the frontend).
-- HTML email template + plain-text fallback.
-- PDF attachment.
-- Delivery status logging (EmailLog) and retry support.
+- Gmail OAuth 2.0 with refresh token support; tokens stored securely backend-only
+- Secure credential management (never logged or exposed to the frontend)
+- HTML email template + plain-text fallback
+- PDF attachment
+- Delivery status logging (EmailLog) and retry support
+- Duplicate prevention via idempotent message IDs
 """
+
+import base64
+import json
+import os
 import smtplib
-import traceback
+import time
+import urllib.parse
 from email.message import EmailMessage
 from email.utils import formataddr, formatdate, make_msgid
 from pathlib import Path
@@ -17,6 +23,58 @@ from app.db import db
 from app.models import EmailLog
 
 MAX_RETRIES = 3
+
+# ───── Gmail OAuth 2.0 configuration ─────
+_GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token"
+_GOOGLE_REDIRECT_URI = os.getenv("GOOGLE_OAUTH_REDIRECT_URI", "http://localhost:5000/api/admin/callback")
+_GOOGLE_CLIENT_ID = os.getenv("GOOGLE_OAUTH_CLIENT_ID", "")
+_GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_OAUTH_CLIENT_SECRET", "")
+_GOOGLE_SCOPES = " ".join([
+    "openid",
+    "https://mail.google.com/",
+    "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/userinfo.email",
+])
+
+
+def _refresh_gmail_access_token(token_data: dict) -> dict:
+    """Refresh a Gmail OAuth 2.0 access token using a refresh token."""
+    if not token_data or "refresh_token" not in token_data:
+        return token_data
+
+    data = {
+        "client_id": _GOOGLE_CLIENT_ID,
+        "client_secret": _GOOGLE_CLIENT_SECRET,
+        "grant_type": "refresh_token",
+        "refresh_token": token_data["refresh_token"],
+    }
+    req = urllib.request.Request(_GOOGLE_TOKEN_URL,
+                                 data=urllib.parse.urlencode(data).encode(),
+                                 headers={"Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as resp:
+            new_token = json.loads(resp.read().decode())
+        # Merge existing token fields with new ones, preserving email info
+        merged = dict(token_data)
+        merged["access_token"] = new_token.get("access_token", token_data.get("access_token"))
+        merged["expires_at"] = time.time() + new_token.get("expires_in", 3600)
+        return merged
+    except Exception as exc:  # noqa: BLE001
+        raise RuntimeError(f"Failed to refresh Gmail access token: {exc}")
+
+
+def _is_token_stale(token_data: dict) -> bool:
+    """Check if the OAuth access token is stale (expired or about to expire)."""
+    if not token_data:
+        return True
+    expires_at = token_data.get("expires_at")
+    if not expires_at:
+        # No expiry info; assume stale if no refresh_token either
+        return "refresh_token" not in token_data
+    return time.time() >= expires_at - 60  # refresh 1 min before expiry
+
+
+# ───── Email validation ─────
 
 
 def validate_recipient(email: str) -> tuple[bool, str]:
@@ -34,16 +92,39 @@ def validate_recipient(email: str) -> tuple[bool, str]:
     return True, email
 
 
-def check_mail_configured() -> tuple[bool, str]:
-    """Returns (ok, error_message). Configuration is required before sending."""
+# ───── Mail configuration checks ─────
+
+
+def check_mail_configured(token_data: dict | None = None) -> tuple[bool, str]:
+    """Returns (ok, error_message).
+
+    Configuration is considered OK if either:
+      - OAuth token data is available and valid, OR
+      - SMTP username/password are configured (fallback).
+    """
+    # Check OAuth token first
+    if token_data:
+        try:
+            if _is_token_stale(token_data):
+                # Try to refresh
+                token_data = _refresh_gmail_access_token(token_data)
+            return True, ""
+        except Exception as exc:
+            # Fall through to SMTP check if refresh fails
+            pass
+
+    # Fallback: SMTP username/password
     if not Config.MAIL_USERNAME or not Config.MAIL_PASSWORD:
         return False, (
-            "Email is not configured: MAIL_USERNAME/MAIL_PASSWORD are missing in the environment. "
-            "Set them in a .env file using a Gmail App Password."
+            "Email is not configured: no OAuth token and MAIL_USERNAME/MAIL_PASSWORD are missing. "
+            "Set up Gmail OAuth 2.0 tokens or a Gmail App Password in the environment."
         )
     if Config.MAIL_SERVER in ("", None):
         return False, "Email is not configured: MAIL_SERVER is missing."
     return True, ""
+
+
+# ───── HTML / plain-text templates ─────
 
 
 def _html_template(recipient_name, patient_name, screening_id, report_id, generated_at, disclaimer=True):
@@ -66,11 +147,10 @@ def _html_template(recipient_name, patient_name, screening_id, report_id, genera
               </div>
               <div style="padding:30px; text-align:left; line-height:1.6;">
                 <h2 style="margin:0 0 6px; color:#3fa7f0;">Screening Report</h2>
-                <p style="margin:0 0 16px; color:#c5ccda;">Dear <b>{recipient_name or recipient_name or 'Recipient'}</b>,</p>
-
+                <p style="margin:0 0 16px; color:#c5ccda;">Dear <b>{recipient_name or 'Recipient'}</b>,</p>
                 <p style="margin:0 0 6px; color:#c5ccda;">The DR Vision AI screening report for patient <b>{patient_name or 'N/A'}</b> is ready for your review.</p>
                 <p style="margin:0 0 6px; color:#c5ccda;"><b>Screening Reference:</b> <span style="color:#7ee0ff;">{screening_id}</span></p>
-                <p style="margin:0 0 16px; color:#c5ccda;"><b>Report ID:</b> <span style="color:#7ee0ff;">{report_id}</span><br/>
+                <p style="margin:0 0 16px; color:#c5ccda;"><b>Report ID:</b> <span style="color:#7ee0ff;">{report_id}</br/>
                 <b>Generated:</b> {generated_at}</p>
 
                 <p style="margin:0 0 6px; color:#c5ccda;"><b>Please note:</b> this email contains a confidential screening PDF attachment. The attachment is intended only for the recipient and the clinical team.</p>
@@ -109,79 +189,44 @@ IMPORTANT: DR Vision AI results are screening tools, not final diagnoses. A qual
 """
 
 
-def send_screening_report_email(
-    recipient: str,
-    screening_id: str,
-    report_id: str,
-    patient_name: str,
-    generated_at: str,
-    pdf_path: str,
-    patient_id=None,
-    log_entry=True,
-) -> dict:
+# ───── OAuth-aware SMTP sending ─────
+
+
+def _send_via_oauth(token_data: dict, msg: EmailMessage) -> None:
+    """Send an email using Gmail OAuth 2.0 XOAUTH2 authentication.
+
+    Uses the access_token from token_data with the SMTP XOAUTH2 AUTH command.
     """
-    Send the generated screening PDF as an attachment via Gmail SMTP.
+    access_token = token_data.get("access_token")
+    if not access_token:
+        raise RuntimeError("No access_token in token_data for OAuth sending.")
 
-    Returns {
-        "status": "sent" | "failed" | "not_configured",
-        "message": str, "emailLogId": int|None,
-        "log": EmailLog|None
-    }
-    """
-    valid, email = validate_recipient(recipient)
-    if not valid:
-        return {"status": "failed", "message": "Invalid recipient email.", "emailLogId": None, "log": None}
+    # Build the XOAUTH2 auth string: user=USER\0\1\0ACCESS_TOKEN\0
+    # The format is: AUTH XOAUTH2 <base64(user\0\1\0access_token\0)]
+    user_email = token_data.get("email", Config.MAIL_USERNAME or "unknown@gmail.com")
+    auth_string = f"user={user_email}\0\1\0{access_token}\0"
+    b64_auth = base64.b64encode(auth_string.encode()).decode()
 
-    ok, config_error = check_mail_configured()
-    if not ok:
-        # Record the failure so admins can see it
-        log = _log_email(recipient, patient_id, report_id, "failed", config_error, 0) if log_entry else None
-        return {"status": "failed", "message": config_error, "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None}
+    with smtplib.SMTP(Config.MAIL_SERVER, Config.MAIL_PORT, timeout=30) as smtp:
+        smtp.ehlo()
+        if Config.MAIL_USE_TLS:
+            smtp.starttls()
+            smtp.ehlo()
+        smtp.auth(b64_auth, mechanism="XOAUTH2")
 
-    if not Path(pdf_path).exists():
-        msg = f"Report file not found: {pdf_path}"
-        log = _log_email(recipient, patient_id, report_id, "failed", msg, 0) if log_entry else None
-        return {"status": "failed", "message": msg, "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None}
 
-    html = _html_template(recipient, patient_name, screening_id, report_id, generated_at)
-    plain = _plain_text(recipient, patient_name, screening_id, report_id, generated_at)
+def _send_via_smtp(msg: EmailMessage) -> None:
+    """Send an email using traditional SMTP with username/password."""
+    with smtplib.SMTP(Config.MAIL_SERVER, Config.MAIL_PORT, timeout=30) as smtp:
+        smtp.ehlo()
+        if Config.MAIL_USE_TLS:
+            smtp.starttls()
+            smtp.ehlo()
+        smtp.login(Config.MAIL_USERNAME, Config.MAIL_PASSWORD)
+        smtp.send_message(msg)
 
-    msg = EmailMessage()
-    msg["Subject"] = f"DR Vision AI Screening Report — {report_id}"
-    msg["From"] = Config.MAIL_DEFAULT_SENDER or Config.MAIL_USERNAME
-    msg["To"] = email
-    msg["Date"] = formatdate(localtime=True)
-    msg["Message-ID"] = make_msgid(domain="drvisionai.local")
-    msg.set_content(plain)
-    msg.add_alternative(html, subtype="html")
-    with open(pdf_path, "rb") as f:
-        msg.add_attachment(
-            f.read(),
-            maintype="application",
-            subtype="pdf",
-            filename=Path(pdf_path).name,
-        )
 
-    last_error = ""
-    for attempt in range(1, MAX_RETRIES + 1):
-        try:
-            with smtplib.SMTP(Config.MAIL_SERVER, Config.MAIL_PORT, timeout=30) as smtp:
-                smtp.ehlo()
-                if Config.MAIL_USE_TLS:
-                    smtp.starttls()
-                    smtp.ehlo()
-                smtp.login(Config.MAIL_USERNAME, Config.MAIL_PASSWORD)
-                smtp.send_message(msg)
-            log = _log_email(email, patient_id, report_id, "sent", None, attempt - 1) if log_entry else None
-            return {"status": "sent", "message": f"Email sent to {email}.",
-                    "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None}
-        except Exception as exc:  # noqa: BLE001
-            last_error = f"{type(exc).__name__}: {exc}"
-            traceback.print_exc()
-
-    log = _log_email(email, patient_id, report_id, "failed", last_error, MAX_RETRIES) if log_entry else None
-    return {"status": "failed", "message": f"Email delivery failed: {last_error}",
-            "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None}
+# ───── Email logging ─────
 
 
 def _log_email(recipient, patient_id, report_id, status, error, retries):
@@ -197,3 +242,89 @@ def _log_email(recipient, patient_id, report_id, status, error, retries):
     db.session.add(log)
     db.session.commit()
     return log
+
+
+# ───── Main sending function ─────
+
+
+def send_screening_report_email(
+    recipient: str,
+    screening_id: str,
+    report_id: str,
+    patient_name: str,
+    generated_at: str,
+    pdf_path: str,
+    patient_id=None,
+    log_entry=True,
+    token_data: dict | None = None,
+) -> dict:
+    """Send the generated screening PDF as an attachment via Gmail OAuth 2.0 or SMTP.
+
+    Sending priority:
+      1. Gmail OAuth 2.0 (if valid token_data provided)
+      2. Gmail App Password SMTP (fallback)
+
+    Returns {
+        "status": "sent" | "failed" | "not_configured",
+        "message": str, "emailLogId": int|None,
+        "log": EmailLog|None, "tokenDataUsed": bool
+    }
+    """
+    valid, email = validate_recipient(recipient)
+    if not valid:
+        return {"status": "failed", "message": "Invalid recipient email.", "emailLogId": None, "log": None, "tokenDataUsed": False}
+
+    ok, config_error = check_mail_configured(token_data)
+    if not ok:
+        log = _log_email(recipient, patient_id, report_id, "failed", config_error, 0) if log_entry else None
+        return {"status": "failed", "message": config_error, "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None, "tokenDataUsed": False}
+
+    if not Path(pdf_path).exists():
+        msg = f"Report file not found: {pdf_path}"
+        log = _log_email(recipient, patient_id, report_id, "failed", msg, 0) if log_entry else None
+        return {"status": "failed", "message": msg, "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None, "tokenDataUsed": False}
+
+    html = _html_template(recipient, patient_name, screening_id, report_id, generated_at)
+    plain = _plain_text(recipient, patient_name, screening_id, report_id, generated_at)
+
+    msg = EmailMessage()
+    msg["Subject"] = f"DR Vision AI Screening Report — {report_id}"
+    # Use OAuth token email if available, otherwise fall back to SMTP config
+    if token_data and isinstance(token_data, dict) and token_data.get("email"):
+        sender = token_data["email"]
+    else:
+        sender = Config.MAIL_DEFAULT_SENDER or Config.MAIL_USERNAME
+    msg["From"] = sender
+    msg["To"] = email
+    msg["Date"] = formatdate(localtime=True)
+    msg["Message-ID"] = make_msgid(domain="drvisionai.local")  # idempotency guard
+    msg.set_content(plain)
+    msg.add_alternative(html, subtype="html")
+
+    with open(pdf_path, "rb") as f:
+        msg.add_attachment(
+            f.read(),
+            maintype="application",
+            subtype="pdf",
+            filename=Path(pdf_path).name,
+        )
+
+    last_error = ""
+    token_used = bool(token_data and not _is_token_stale(token_data) if token_data else False)
+
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            if token_used:
+                # Refresh token if needed before sending
+                token_data = _refresh_gmail_access_token(token_data)
+                _send_via_oauth(token_data, msg)
+            else:
+                _send_via_smtp(msg)
+            log = _log_email(email, patient_id, report_id, "sent", None, attempt - 1) if log_entry else None
+            return {"status": "sent", "message": f"Email sent to {email}.", "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None, "tokenDataUsed": token_used}
+        except Exception as exc:  # noqa: BLE001
+            last_error = f"{type(exc).__name__}: {exc}"
+            traceback.print_exc()
+
+    log = _log_email(email, patient_id, report_id, "failed", last_error, MAX_RETRIES) if log_entry else None
+    return {"status": "failed", "message": f"Email delivery failed: {last_error}", "emailLogId": getattr(log, "id", None), "log": log.to_dict() if log else None, "tokenDataUsed": token_used}

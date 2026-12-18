@@ -1,0 +1,324 @@
+{
+  "run_id": "smoke_hardened_script",
+  "started_at": "2026-12-18T06:45:28.773876+00:00",
+  "finished_at": "2026-12-18T06:46:08.627809+00:00",
+  "training_seconds": 24.43,
+  "training_minutes": 0.41,
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel",
+    "python": "3.13.9 (tags/v3.13.9:8183fa5, Oct 14 2025, 14:09:13) [MSC v.1944 64 bit (AMD64)]",
+    "torch": "2.16.0+cpu",
+    "cuda_available": false,
+    "device_used": "cpu"
+  },
+  "ram_start": {
+    "process_rss_mb": 435.0,
+    "system_total_mb": 16067.4,
+    "system_available_mb": 1921.3,
+    "system_used_percent": 88.0
+  },
+  "config": {
+    "run_id": "smoke_hardened_script",
+    "seed": 42,
+    "dataset_root": "..\\data\\datasets\\idrid",
+    "input_size": 224,
+    "batch_size": 4,
+    "epochs": 1,
+    "lr": 0.001,
+    "weight_decay": 0.0001,
+    "val_frac": 0.15,
+    "test_frac": 0.15,
+    "patience": 2,
+    "num_workers": 0,
+    "device": "cpu",
+    "model_arch": "dr-lightweight-cnn-v1",
+    "num_classes": 5,
+    "class_names": [
+      "No DR",
+      "Mild NPDR",
+      "Moderate NPDR",
+      "Severe NPDR",
+      "Proliferative DR"
+    ],
+    "smoke": true
+  },
+  "dataset": {
+    "root": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\datasets\\idrid",
+    "official_test_untouched": true,
+    "train_size": 64,
+    "val_size": 24,
+    "test_size": 24,
+    "train_distribution": {
+      "0": 21,
+      "1": 0,
+      "2": 24,
+      "3": 12,
+      "4": 7
+    },
+    "val_distribution": {
+      "0": 7,
+      "1": 2,
+      "2": 7,
+      "3": 7,
+      "4": 1
+    },
+    "test_distribution": {
+      "0": 11,
+      "1": 0,
+      "2": 7,
+      "3": 4,
+      "4": 2
+    },
+    "overlap_train_val": 0,
+    "overlap_train_test": 0,
+    "overlap_val_test": 0
+  },
+  "model": {
+    "params_total": 215333,
+    "params_trainable": 215333,
+    "class_weights": [
+      0.6095238327980042,
+      12.800000190734863,
+      0.5333333611488342,
+      1.0666667222976685,
+      1.8285714387893677
+    ]
+  },
+  "selection": {
+    "best_epoch": 1,
+    "best_val_f1_macro": 0.016,
+    "epochs_ran": 1,
+    "early_stopped": false
+  },
+  "final_val_metrics_best_ckpt": {
+    "loss": 1.7647456328074138,
+    "accuracy": 0.041666666666666664,
+    "balanced_accuracy": 0.2,
+    "precision_macro": 0.008333333333333333,
+    "recall_macro": 0.2,
+    "f1_macro": 0.016,
+    "roc_auc_ovr_macro": 0.5033895771747434,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "per_class": {
+      "0": {
+        "name": "No DR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 7
+      },
+      "1": {
+        "name": "Mild NPDR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 2
+      },
+      "2": {
+        "name": "Moderate NPDR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 7
+      },
+      "3": {
+        "name": "Severe NPDR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 7
+      },
+      "4": {
+        "name": "Proliferative DR",
+        "precision": 0.041666666666666664,
+        "recall_sensitivity": 1.0,
+        "specificity": 0.0,
+        "f1": 0.07999999999999999,
+        "support": 1
+      }
+    },
+    "pred_distribution": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 24
+    },
+    "true_distribution": {
+      "0": 7,
+      "1": 2,
+      "2": 7,
+      "3": 7,
+      "4": 1
+    },
+    "n": 24
+  },
+  "final_test_metrics_untouched": {
+    "loss": 1.5230401158332825,
+    "accuracy": 0.08333333333333333,
+    "balanced_accuracy": 0.2,
+    "precision_macro": 0.016666666666666666,
+    "recall_macro": 0.2,
+    "f1_macro": 0.03076923076923077,
+    "roc_auc_ovr_macro": null,
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        11
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        2
+      ]
+    ],
+    "per_class": {
+      "0": {
+        "name": "No DR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 11
+      },
+      "1": {
+        "name": "Mild NPDR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 0
+      },
+      "2": {
+        "name": "Moderate NPDR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 7
+      },
+      "3": {
+        "name": "Severe NPDR",
+        "precision": 0.0,
+        "recall_sensitivity": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "support": 4
+      },
+      "4": {
+        "name": "Proliferative DR",
+        "precision": 0.08333333333333333,
+        "recall_sensitivity": 1.0,
+        "specificity": 0.0,
+        "f1": 0.15384615384615385,
+        "support": 2
+      }
+    },
+    "pred_distribution": {
+      "0": 0,
+      "1": 0,
+      "2": 0,
+      "3": 0,
+      "4": 24
+    },
+    "true_distribution": {
+      "0": 11,
+      "1": 0,
+      "2": 7,
+      "3": 4,
+      "4": 2
+    },
+    "n": 24
+  },
+  "artifacts": {
+    "checkpoint_best": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\checkpoint_best.pth",
+    "checkpoint_last": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\checkpoint_last.pth",
+    "metrics_json": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\metrics.json",
+    "model_metadata_json": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\model_metadata.json",
+    "classification_report_json": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\classification_report.json",
+    "per_class_metrics_json": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\per_class_metrics.json",
+    "confusion_matrix_png": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\confusion_matrix.png",
+    "training_history_png": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\training_history.png",
+    "training_history_json": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\training_history.json",
+    "training_log_txt": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\training_log.txt",
+    "run_config_json": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\model\\runs\\smoke_hardened_script\\run_config.json"
+  },
+  "safety": {
+    "active_model_not_modified": true,
+    "active_model_path": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\backend\\data\\model\\dr_vision_ai_model.pth",
+    "active_model_exists": true,
+    "active_model_size": 882869
+  },
+  "limitations": [
+    "Small IDRiD dataset; test support is tiny for some classes (Mild/Proliferative).",
+    "Single split; results unstable and not clinical evidence.",
+    "CPU-only baseline CNN; not a calibrated clinical probability model."
+  ]
+}

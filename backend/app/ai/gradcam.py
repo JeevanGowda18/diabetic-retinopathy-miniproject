@@ -1,148 +1,134 @@
-"""Genuine Grad-CAM explainability for DR Vision AI.
+"""Genuine Gradient-weighted Class Activation Mapping (Grad-CAM) for DRVisionAICNN."""
+from __future__ import annotations
 
-Generates heatmaps from the actual trained model using the final
-convolutional block (before pooling). The Grad-CAM corresponds to the
-predicted class returned by the classifier.
-"""
-from pathlib import Path
-from typing import Optional, Tuple
-
+from dataclasses import dataclass
 import cv2
 import numpy as np
 import torch
-from matplotlib import cm
-
-from app.ai.model import DRVisionAICNN
-from app.ai.preprocessing import load_image_bgr
-from app.config import Config
 
 
-def _find_target_layer(model: DRVisionAICNN):
-    """Find the last ConvBlock inside the features module for Grad-CAM."""
-    target = None
-    for module in model.modules():
-        if isinstance(module, __import__("torch").nn.Sequential):
-            for m in module:
-                if isinstance(m, torch.nn.Conv2d):
-                    target = m  # last conv2d wins (approx last block)
-    # Prefer the last ConvBlock container in features
-    if hasattr(model, "features"):
-        convblocks = [m for m in model.features if isinstance(m, torch.nn.Sequential) and any(isinstance(x, torch.nn.Conv2d) for x in m)]
-        if convblocks:
-            target = convblocks[-1]
-    return target
+@dataclass
+class GradCAMOutput:
+    heatmap_norm: np.ndarray      # 2D float32 [0, 1] matching padded 384x384 canvas
+    heatmap_bgr: np.ndarray       # Colorized heatmap matching original aspect image
+    overlay_bgr: np.ndarray       # Blended overlay matching original aspect image
+    target_class: int
+    explanation: str
 
 
-def generate_gradcam(image_path: str, predicted_class: int,
-                     model=None, tensor: Optional[torch.Tensor] = None,
-                     out_folder: Optional[Path] = None) -> dict:
+def compute_real_gradcam(
+    model,
+    input_tensor: torch.Tensor,
+    padded_bgr: np.ndarray,
+    crop_box: tuple[int, int, int, int],
+    target_class: int | None = None,
+) -> GradCAMOutput:
     """
-    Generate a real Grad-CAM heatmap + overlay for the given image and
-    predicted class.
-
-    Returns dict with:
-      gradcamPath (str), overlayPath (str), heatmapSummary (dict)
-    Raises RuntimeError on failure (no fake maps ever generated).
+    Computes genuine Grad-CAM directly from model target-layer activations and gradients.
+    Never produces synthetic or decorative heatmaps.
     """
-    from app.ai.inference import ModelLoader
+    target_layer = model.gradcam_target_layer()
+    activations_box: list[torch.Tensor] = []
+    gradients_box: list[torch.Tensor] = []
 
-    if model is None or tensor is None:
-        model, device = ModelLoader.load()
-        if tensor is None:
-            from app.ai.preprocessing import full_preprocess
-            tensor, _ = full_preprocess(image_path, size=Config.MODEL_INPUT_SIZE)
+    def fwd_hook(_module, _inp, out):
+        activations_box.append(out.detach())
 
-    target = _find_target_layer(model)
-    if target is None:
-        raise RuntimeError("Could not locate a target convolutional layer for Grad-CAM in the model.")
+    def bwd_hook(_module, _grad_in, grad_out):
+        gradients_box.append(grad_out[0].detach())
 
-    activations = []
-    hook = target.register_forward_hook(lambda m, i, o: activations.append(o))
-    model.eval()
+    fwd_handle = target_layer.register_forward_hook(fwd_hook)
+    bwd_handle = target_layer.register_full_backward_hook(bwd_hook)
+
     try:
-        with torch.set_grad_enabled(True):
-            logits = model(tensor.unsqueeze(0))
-        hook.remove()
-        feat = activations[0]
-        # `feat` is a non-leaf tensor; retain its gradient before backward().
-        feat.retain_grad()
+        model.eval()
+        tensor = input_tensor.clone().detach().requires_grad_(True)
         model.zero_grad(set_to_none=True)
-        logits[0, int(predicted_class)].backward()
+
+        logits = model(tensor)
+        if target_class is None:
+            target_class = int(torch.argmax(logits, dim=1).item())
+
+        score = logits[0, target_class]
+        score.backward()
+
+        if not activations_box or not gradients_box:
+            raise RuntimeError("Grad-CAM hooks did not capture activations or gradients.")
+
+        acts = activations_box[0][0]      # [C, H, W]
+        grads = gradients_box[0][0]       # [C, H, W]
+
+        weights = torch.mean(grads, dim=(1, 2))  # [C]
+        cam = torch.zeros(acts.shape[1:], dtype=acts.dtype, device=acts.device)
+        for ch_idx in range(acts.shape[0]):
+            cam += weights[ch_idx] * acts[ch_idx]
+
+        cam_np = cam.cpu().numpy()
+        cam_np = np.maximum(cam_np, 0.0)
+        max_val = float(np.max(cam_np))
+        if max_val > 1e-8:
+            cam_np = (cam_np / max_val).astype(np.float32)
+        else:
+            cam_np = np.zeros_like(cam_np, dtype=np.float32)
     finally:
-        hook.remove()
+        fwd_handle.remove()
+        bwd_handle.remove()
         model.zero_grad(set_to_none=True)
 
-    grads = feat.grad
-    if grads is None:
-        raise RuntimeError("Grad-CAM failed: no gradients captured from the model.")
-    # Global-average-pool the gradients (classic Grad-CAM weights)
-    weights = torch.mean(grads, dim=(0, 2, 3)).cpu().numpy()
-    feat_np = feat.detach().cpu().numpy()[0]
+    canvas_h, canvas_w = padded_bgr.shape[:2]
+    cam_resized = cv2.resize(cam_np, (canvas_w, canvas_h), interpolation=cv2.INTER_CUBIC)
+    cam_resized = np.clip(cam_resized, 0.0, 1.0)
 
-    cam = np.zeros(feat_np.shape[1:], dtype=np.float32)
-    for i, w in enumerate(weights):
-        cam += w * feat_np[i]
+    # Extract unpadded region matching original fundus aspect ratio
+    x0, y0, nw, nh = crop_box
+    cam_crop = cam_resized[y0 : y0 + nh, x0 : x0 + nw]
+    img_crop = padded_bgr[y0 : y0 + nh, x0 : x0 + nw]
 
-    cam = np.maximum(cam, 0)
-    if cam.max() > 0:
-        cam /= cam.max()
-    cam = cv2.resize(cam, (tensor.shape[2], tensor.shape[1]), interpolation=cv2.INTER_LINEAR)
+    # Spatial region attribution summary from actual Grad-CAM values
+    explanation = _summarize_cam_regions(cam_crop)
 
-    # Save the raw heatmap and the overlay using the original image.
-    # The model input is aspect-preserving resized + centred padding, so crop
-    # the CAM back to the content region before mapping it onto the photo.
-    out_folder = Path(out_folder or Config.GRADCAM_FOLDER)
-    out_folder.mkdir(parents=True, exist_ok=True)
-    orig_bgr = load_image_bgr(image_path)
-    orig_rgb = cv2.cvtColor(orig_bgr, cv2.COLOR_BGR2RGB)
-    oh, ow = orig_rgb.shape[:2]
+    heatmap_u8 = np.uint8(255 * cam_crop)
+    heatmap_bgr = cv2.applyColorMap(heatmap_u8, cv2.COLORMAP_JET)
 
-    # Keep display assets reasonably sized while preserving real detail.
-    display_scale = min(1.0, 1024.0 / float(max(oh, ow)))
-    if display_scale < 1.0:
-        orig_rgb = cv2.resize(
-            orig_rgb,
-            (max(1, int(round(ow * display_scale))), max(1, int(round(oh * display_scale)))),
-            interpolation=cv2.INTER_AREA,
-        )
-    dh, dw = orig_rgb.shape[:2]
+    # Mask black outer background pixels so overlay stays clean over retinal tissue
+    gray_crop = cv2.cvtColor(img_crop, cv2.COLOR_BGR2GRAY)
+    retina_mask = (gray_crop > 10).astype(np.float32)[..., None]
+    blended = (img_crop.astype(np.float32) * (1.0 - 0.45 * retina_mask) + heatmap_bgr.astype(np.float32) * (0.45 * retina_mask))
+    overlay_bgr = np.clip(blended, 0, 255).astype(np.uint8)
 
-    side = cam.shape[0]
-    content_scale = side / float(max(oh, ow))
-    cw = max(1, int(round(ow * content_scale)))
-    ch = max(1, int(round(oh * content_scale)))
-    x0 = (side - cw) // 2
-    y0 = (side - ch) // 2
-    cam_content = cam[y0:y0 + ch, x0:x0 + cw]
-    cam_display = cv2.resize(cam_content, (dw, dh), interpolation=cv2.INTER_LINEAR)
+    return GradCAMOutput(
+        heatmap_norm=cam_resized,
+        heatmap_bgr=heatmap_bgr,
+        overlay_bgr=overlay_bgr,
+        target_class=target_class,
+        explanation=explanation,
+    )
 
-    # Apply colormap (0-255) to the CAM
-    try:
-        import matplotlib
-        hot = matplotlib.colormaps["hot"]
-    except (AttributeError, KeyError):  # older matplotlib
-        hot = cm.get_cmap("hot")
-    heatmap = (hot(cam_display)[:, :, :3] * 255).astype(np.uint8)
-    heatmap = cv2.GaussianBlur(heatmap, (5, 5), 0)
 
-    overlay = np.clip(orig_rgb.astype(np.int16) * 0.5 + heatmap.astype(np.int16) * 0.6, 0, 255).astype(np.uint8)
+def _summarize_cam_regions(cam_crop: np.ndarray) -> str:
+    h, w = cam_crop.shape[:2]
+    if h < 4 or w < 4 or float(np.max(cam_crop)) <= 1e-6:
+        return "Grad-CAM activations are uniformly low across the field; model attribution is diffuse."
 
-    from app.utils.security import generate_id
-    base = generate_id("G")  # e.g. DRV-Gxxxxxx
-    heatmap_path = out_folder / f"{base}_heatmap.png"
-    overlay_path = out_folder / f"{base}_overlay.png"
+    cy0, cy1 = int(h * 0.25), int(h * 0.75)
+    cx0, cx1 = int(w * 0.25), int(w * 0.75)
+    center_mean = float(np.mean(cam_crop[cy0:cy1, cx0:cx1]))
 
-    cv2.imwrite(str(heatmap_path), cv2.cvtColor(heatmap, cv2.COLOR_RGB2BGR))
-    cv2.imwrite(str(overlay_path), cv2.cvtColor(overlay, cv2.COLOR_RGB2BGR))
-
-    return {
-        "gradcamPath": str(overlay_path),
-        "heatmapPath": str(heatmap_path),
-        "overlayPath": str(overlay_path),
-        "baseName": base,
-        "heatmapSummary": {
-            "meanActivation": float(np.mean(cam)),
-            "maxActivation": float(np.max(cam)),
-            "predictedClass": int(predicted_class),
-        },
+    mh, mw = h // 2, w // 2
+    quadrants = {
+        "Superior-Left": float(np.mean(cam_crop[:mh, :mw])),
+        "Superior-Right": float(np.mean(cam_crop[:mh, mw:])),
+        "Inferior-Left": float(np.mean(cam_crop[mh:, :mw])),
+        "Inferior-Right": float(np.mean(cam_crop[mh:, mw:])),
     }
+    peak_quad, peak_val = max(quadrants.items(), key=lambda kv: kv[1])
+    focus_zone = (
+        "central macular/posterior pole zone"
+        if center_mean >= peak_val * 0.95
+        else f"{peak_quad} quadrant"
+    )
+    return (
+        f"Gradient-weighted activations concentrated primarily in the {focus_zone} "
+        f"(central mean {center_mean:.2f}, peak quadrant {peak_quad}: {peak_val:.2f}). "
+        "Grad-CAM highlights regions influencing model logits and does not replace lesion-level clinical inspection."
+    )

@@ -1,0 +1,117 @@
+{
+  "audit": {
+    "duplicate_groups": [
+      {
+        "type": "within_train_duplicate_conflicting_label",
+        "ids": [
+          "IDRiD_021",
+          "IDRiD_391"
+        ],
+        "labels": [
+          1,
+          2
+        ],
+        "kept": null,
+        "dropped": [
+          "IDRiD_021",
+          "IDRiD_391"
+        ]
+      },
+      {
+        "type": "within_train_duplicate_conflicting_label",
+        "ids": [
+          "IDRiD_028",
+          "IDRiD_327"
+        ],
+        "labels": [
+          3,
+          4
+        ],
+        "kept": null,
+        "dropped": [
+          "IDRiD_028",
+          "IDRiD_327"
+        ]
+      },
+      {
+        "type": "within_train_duplicate_same_label",
+        "ids": [
+          "IDRiD_045",
+          "IDRiD_333"
+        ],
+        "labels": [
+          2
+        ],
+        "kept": "IDRiD_045",
+        "dropped": [
+          "IDRiD_333"
+        ]
+      },
+      {
+        "type": "within_train_duplicate_same_label",
+        "ids": [
+          "IDRiD_073",
+          "IDRiD_375"
+        ],
+        "labels": [
+          2
+        ],
+        "kept": "IDRiD_073",
+        "dropped": [
+          "IDRiD_375"
+        ]
+      },
+      {
+        "type": "within_train_duplicate_same_label",
+        "ids": [
+          "IDRiD_079",
+          "IDRiD_279"
+        ],
+        "labels": [
+          1
+        ],
+        "kept": "IDRiD_079",
+        "dropped": [
+          "IDRiD_279"
+        ]
+      }
+    ],
+    "cross_split_duplicates": [
+      {
+        "test_image_id": "IDRiD_064",
+        "train_image_id": "IDRiD_118",
+        "test_grade": 3,
+        "train_grade": 0,
+        "sha256": "505330878f4d4186a71b8001570100b82b6b05cb431e81e2c259d8c584314708"
+      }
+    ],
+    "removed_train_image_ids": [
+      "IDRiD_021",
+      "IDRiD_028",
+      "IDRiD_118",
+      "IDRiD_279",
+      "IDRiD_327",
+      "IDRiD_333",
+      "IDRiD_375",
+      "IDRiD_391"
+    ],
+    "n_train_before": 413,
+    "n_train_after": 405,
+    "n_test": 103
+  },
+  "paths": {
+    "dataset_root": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\datasets\\idrid",
+    "train_csv": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\datasets\\idrid\\B. Disease Grading\\2. Groundtruths\\a. IDRiD_Disease Grading_Training Labels.csv",
+    "test_csv": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\datasets\\idrid\\B. Disease Grading\\2. Groundtruths\\b. IDRiD_Disease Grading_Testing Labels.csv",
+    "train_img_dir": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\datasets\\idrid\\B. Disease Grading\\1. Original Images\\a. Training Set",
+    "test_img_dir": "C:\\Users\\druva\\OneDrive\\Desktop\\mini\\diabetic-retinopathy-miniproject\\data\\datasets\\idrid\\B. Disease Grading\\1. Original Images\\b. Testing Set"
+  },
+  "official_counts": {
+    "train": 413,
+    "test": 103
+  },
+  "cleaned_counts": {
+    "train": 405,
+    "test": 103
+  }
+}

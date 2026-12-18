@@ -1,0 +1,64 @@
+{
+  "task": "diabetic_retinopathy_grading",
+  "classes": [
+    "0-No DR",
+    "1-Mild NPDR",
+    "2-Moderate NPDR",
+    "3-Severe NPDR",
+    "4-PDR"
+  ],
+  "num_classes": 5,
+  "architecture": "EfficientNetB0 + CBAM attention",
+  "preprocessing": {
+    "steps": [
+      "crop_black_border(tol=7)",
+      "resize",
+      "ben_graham_enhance",
+      "rescale_1_over_255"
+    ],
+    "ben_graham": "addWeighted(img, 4, GaussianBlur(img, (0,0), sigma), -4, 128)"
+  },
+  "models": {
+    "primary": {
+      "file": "dr_448.keras",
+      "img_size": 448,
+      "gaussian_sigma": 20
+    },
+    "secondary": {
+      "file": "dr_224.keras",
+      "img_size": 224,
+      "gaussian_sigma": 10
+    }
+  },
+  "inference": {
+    "tta": [
+      "identity",
+      "vflip",
+      "hflip",
+      "vflip+hflip"
+    ],
+    "ensemble_weight_secondary": 0.1,
+    "referable_classes": [
+      2,
+      3,
+      4
+    ],
+    "referable_threshold": 0.5
+  },
+  "test_metrics_n262": {
+    "accuracy": 0.729,
+    "qwk": 0.7848,
+    "macro_f1": 0.5775,
+    "referable_auc": 0.9422,
+    "referable_sensitivity": 0.8382,
+    "referable_specificity": 0.9227
+  },
+  "training_data": {
+    "total": 1744,
+    "train": 1220,
+    "val": 262,
+    "test": 262,
+    "split": "stratified 70/15/15",
+    "native_resolution": "512x512"
+  }
+}

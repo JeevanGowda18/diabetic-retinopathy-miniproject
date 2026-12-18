@@ -10,8 +10,6 @@ from app.api.errors import (
 from app.config import Config
 from app.db import db
 from app.models import DoctorReview, Patient, Report, Screening
-from app.services.email_service import send_screening_report_email
-from app.services.report_service import generate_report
 from app.utils.security import normalize_email, validate_email
 from app.api.errors import validate_input
 
@@ -35,6 +33,7 @@ def generate():
     if user.role == "doctor" and (not screen.patient or screen.patient.doctor_id != user.id):
         return error_response(403, "This screening belongs to another doctor's patient.", "FORBIDDEN")
     try:
+        from app.services.report_service import generate_report
         review = DoctorReview.query.filter_by(screening_id=screen.id) \
             .order_by(DoctorReview.updated_at.desc()).first()
         report = generate_report(screen, doctor_review=review)
@@ -122,6 +121,7 @@ def send_email(report_id):
 
     screen = Screening.query.get(rep.screening_id)
     patient_name = screen.patient.name if screen and screen.patient else "N/A"
+    from app.services.email_service import send_screening_report_email
     result = send_screening_report_email(
         recipient=normalize_email(recipient),
         screening_id=screen.screening_id if screen else "N/A",

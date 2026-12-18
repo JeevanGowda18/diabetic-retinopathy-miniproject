@@ -216,6 +216,25 @@ class Screening(db.Model):
         gradcam_url = None
         if include_image_path and self.gradcam_path:
             gradcam_url = f"/static/gradcam/{PurePath(self.gradcam_path).name}"
+        gradcam_heatmap_url = None
+        if include_image_path and self.gradcam_path:
+            # The pure heatmap is stored next to the overlay with a
+            # matching _heatmap suffix (see prediction_service).
+            _name = PurePath(self.gradcam_path).name
+            if _name.endswith("_overlay.png"):
+                _hm = _name[: -len("_overlay.png")] + "_heatmap.png"
+                from pathlib import Path as _Path
+                from app.config import Config as _Config
+                if (_Path(_Config.GRADCAM_FOLDER) / _hm).exists():
+                    gradcam_heatmap_url = f"/static/gradcam/{_hm}"
+        gradcam_explanation = None
+        _pred = self.prediction
+        if _pred is not None and _pred.preprocessing_json:
+            try:
+                import json as _json
+                gradcam_explanation = _json.loads(_pred.preprocessing_json).get("gradcam_explanation")
+            except Exception:  # noqa: BLE001
+                gradcam_explanation = None
         enhanced_url = None
         if include_image_path and self.enhanced_image_path:
             enhanced_url = f"/static/enhanced/{PurePath(self.enhanced_image_path).name}"
@@ -238,6 +257,8 @@ class Screening(db.Model):
             "imageWidth": self.image_width,
             "imageHeight": self.image_height,
             "gradcamPath": gradcam_url,
+            "gradcamHeatmapPath": gradcam_heatmap_url,
+            "gradcamExplanation": gradcam_explanation,
             "hasGradcam": bool(self.gradcam_path),
             "enhancedImageUrl": enhanced_url,
             "hasEnhancedImage": bool(self.enhanced_image_path),
@@ -278,6 +299,12 @@ class Prediction(db.Model):
     def to_dict(self):
         import json
         probs = json.loads(self.probabilities_json)
+        gradcam_explanation = None
+        if self.preprocessing_json:
+            try:
+                gradcam_explanation = json.loads(self.preprocessing_json).get("gradcam_explanation")
+            except Exception:  # noqa: BLE001
+                gradcam_explanation = None
         return {
             "id": self.id,
             "predictedClass": self.predicted_class,
@@ -290,6 +317,7 @@ class Prediction(db.Model):
             "modelArch": self.model_arch,
             "device": self.device,
             "inferenceTimeMs": self.inference_time_ms,
+            "gradcamExplanation": gradcam_explanation,
             "createdAt": self.created_at.isoformat() if self.created_at else None,
         }
 

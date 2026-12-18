@@ -1,0 +1,134 @@
+[
+  {
+    "label": "start",
+    "time": 1797574253.7596836,
+    "process_rss_mb": 402.19921875,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2527.1,
+      "used_mb": 13540.4,
+      "percent": 84.3
+    }
+  },
+  {
+    "label": "after_data_loaders",
+    "time": 1797574257.6832933,
+    "process_rss_mb": 422.84765625,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2504.8,
+      "used_mb": 13562.6,
+      "percent": 84.4
+    }
+  },
+  {
+    "label": "epoch_1_end",
+    "time": 1797574413.3537772,
+    "process_rss_mb": 479.2578125,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2701.6,
+      "used_mb": 13365.8,
+      "percent": 83.2
+    }
+  },
+  {
+    "label": "epoch_2_end",
+    "time": 1797574479.6482546,
+    "process_rss_mb": 474.37890625,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2596.4,
+      "used_mb": 13471.0,
+      "percent": 83.8
+    }
+  },
+  {
+    "label": "epoch_3_end",
+    "time": 1797574548.7556949,
+    "process_rss_mb": 376.66015625,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2684.5,
+      "used_mb": 13382.9,
+      "percent": 83.3
+    }
+  },
+  {
+    "label": "epoch_4_end",
+    "time": 1797574618.671195,
+    "process_rss_mb": 372.4453125,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2649.8,
+      "used_mb": 13417.6,
+      "percent": 83.5
+    }
+  },
+  {
+    "label": "epoch_5_end",
+    "time": 1797574692.4806783,
+    "process_rss_mb": 157.58203125,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2932.6,
+      "used_mb": 13134.8,
+      "percent": 81.7
+    }
+  },
+  {
+    "label": "epoch_6_end",
+    "time": 1797574777.4101198,
+    "process_rss_mb": 123.44921875,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2585.1,
+      "used_mb": 13482.3,
+      "percent": 83.9
+    }
+  },
+  {
+    "label": "epoch_7_end",
+    "time": 1797574823.3779767,
+    "process_rss_mb": 143.18359375,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2457.7,
+      "used_mb": 13609.8,
+      "percent": 84.7
+    }
+  },
+  {
+    "label": "epoch_8_end",
+    "time": 1797574867.571716,
+    "process_rss_mb": 129.41015625,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2530.8,
+      "used_mb": 13536.6,
+      "percent": 84.2
+    }
+  },
+  {
+    "label": "training_end",
+    "time": 1797574867.5915112,
+    "process_rss_mb": 129.515625,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2528.9,
+      "used_mb": 13538.5,
+      "percent": 84.3
+    }
+  },
+  {
+    "label": "after_test_eval",
+    "time": 1797574885.7001636,
+    "process_rss_mb": 132.7734375,
+    "system": {
+      "total_mb": 16067.4,
+      "available_mb": 2381.8,
+      "used_mb": 13685.6,
+      "percent": 85.2
+    }
+  }
+]

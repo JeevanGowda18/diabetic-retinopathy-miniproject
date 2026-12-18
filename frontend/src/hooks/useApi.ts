@@ -39,6 +39,8 @@ export type ScreeningRow = {
   imageWidth: number | null;
   imageHeight: number | null;
   gradcamPath: string | null;
+  gradcamHeatmapPath?: string | null;
+  gradcamExplanation?: string | null;
   hasGradcam: boolean;
   enhancedImageUrl?: string | null;
   hasEnhancedImage?: boolean;
@@ -164,6 +166,7 @@ export type PredictionRow = {
   modelArch: string;
   device: string | null;
   inferenceTimeMs: number | null;
+  gradcamExplanation?: string | null;
   createdAt: string;
 };
 

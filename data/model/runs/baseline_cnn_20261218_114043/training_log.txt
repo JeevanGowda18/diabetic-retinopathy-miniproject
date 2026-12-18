@@ -1,0 +1,61 @@
+[11:40:57] Starting training run baseline_cnn_20261218_114043
+[11:40:57] Config: epochs=25 batch=4 input=224 lr=0.001 wd=0.0001 patience=7 device=cpu seed=42 workers=0
+[11:40:57] System RAM at start: {'total_mb': 16067.4, 'available_mb': 2503.7, 'used_mb': 13563.7, 'percent': 84.4}
+[11:41:37] epoch 1/25 batch 20/87 train_loss=1.6512 train_acc=0.3125 rss=471.4MB
+[11:42:23] epoch 1/25 batch 40/87 train_loss=1.6606 train_acc=0.3063 rss=464.9MB
+[11:43:05] epoch 1/25 batch 60/87 train_loss=1.6561 train_acc=0.3000 rss=503.5MB
+[11:43:19] epoch 1/25 batch 80/87 train_loss=1.6419 train_acc=0.3000 rss=496.2MB
+[11:43:24] epoch 1/25 batch 87/87 train_loss=1.6401 train_acc=0.3084 rss=500.0MB
+[11:43:33] epoch 1 done train_loss=1.6401 train_acc=0.3084 val_loss=1.4847 val_acc=0.4590 val_f1_macro=0.2643 val_bal_acc=0.2964 lr=0.001 time=155.6s
+[11:43:33]   saved BEST checkpoint (val_f1_macro=0.2643)
+[11:43:46] epoch 2/25 batch 20/87 train_loss=1.6126 train_acc=0.4125 rss=516.3MB
+[11:43:58] epoch 2/25 batch 40/87 train_loss=1.6914 train_acc=0.3250 rss=516.5MB
+[11:44:12] epoch 2/25 batch 60/87 train_loss=1.6548 train_acc=0.3292 rss=505.5MB
+[11:44:25] epoch 2/25 batch 80/87 train_loss=1.6385 train_acc=0.3281 rss=512.5MB
+[11:44:30] epoch 2/25 batch 87/87 train_loss=1.6323 train_acc=0.3314 rss=509.2MB
+[11:44:39] epoch 2 done train_loss=1.6323 train_acc=0.3314 val_loss=1.5074 val_acc=0.3279 val_f1_macro=0.1801 val_bal_acc=0.3300 lr=0.001 time=66.2s
+[11:44:39]   no improvement (1/7)
+[11:44:52] epoch 3/25 batch 20/87 train_loss=1.4539 train_acc=0.3750 rss=518.8MB
+[11:45:07] epoch 3/25 batch 40/87 train_loss=1.5708 train_acc=0.3375 rss=421.4MB
+[11:45:20] epoch 3/25 batch 60/87 train_loss=1.5561 train_acc=0.3417 rss=411.4MB
+[11:45:34] epoch 3/25 batch 80/87 train_loss=1.5894 train_acc=0.3312 rss=413.7MB
+[11:45:39] epoch 3/25 batch 87/87 train_loss=1.5765 train_acc=0.3429 rss=419.4MB
+[11:45:48] epoch 3 done train_loss=1.5765 train_acc=0.3429 val_loss=1.5338 val_acc=0.3607 val_f1_macro=0.1786 val_bal_acc=0.2200 lr=0.001 time=69.1s
+[11:45:48]   no improvement (2/7)
+[11:46:03] epoch 4/25 batch 20/87 train_loss=1.5643 train_acc=0.4500 rss=395.9MB
+[11:46:17] epoch 4/25 batch 40/87 train_loss=1.5816 train_acc=0.4437 rss=402.3MB
+[11:46:31] epoch 4/25 batch 60/87 train_loss=1.5833 train_acc=0.3792 rss=401.4MB
+[11:46:45] epoch 4/25 batch 80/87 train_loss=1.5560 train_acc=0.3781 rss=401.3MB
+[11:46:49] epoch 4/25 batch 87/87 train_loss=1.5601 train_acc=0.3833 rss=395.8MB
+[11:46:58] epoch 4 done train_loss=1.5601 train_acc=0.3833 val_loss=1.4190 val_acc=0.3770 val_f1_macro=0.2116 val_bal_acc=0.2382 lr=0.0005 time=69.9s
+[11:46:58]   no improvement (3/7)
+[11:47:12] epoch 5/25 batch 20/87 train_loss=1.4093 train_acc=0.4875 rss=420.4MB
+[11:47:29] epoch 5/25 batch 40/87 train_loss=1.4513 train_acc=0.4500 rss=235.8MB
+[11:47:44] epoch 5/25 batch 60/87 train_loss=1.4828 train_acc=0.4250 rss=193.6MB
+[11:47:58] epoch 5/25 batch 80/87 train_loss=1.5632 train_acc=0.4062 rss=174.3MB
+[11:48:03] epoch 5/25 batch 87/87 train_loss=1.5556 train_acc=0.4006 rss=180.4MB
+[11:48:12] epoch 5 done train_loss=1.5556 train_acc=0.4006 val_loss=1.4899 val_acc=0.3279 val_f1_macro=0.1912 val_bal_acc=0.2082 lr=0.0005 time=73.8s
+[11:48:12]   no improvement (4/7)
+[11:48:26] epoch 6/25 batch 20/87 train_loss=1.4756 train_acc=0.3875 rss=195.8MB
+[11:48:58] epoch 6/25 batch 40/87 train_loss=1.4840 train_acc=0.4125 rss=162.4MB
+[11:49:14] epoch 6/25 batch 60/87 train_loss=1.5224 train_acc=0.4125 rss=172.8MB
+[11:49:26] epoch 6/25 batch 80/87 train_loss=1.5261 train_acc=0.4062 rss=147.7MB
+[11:49:29] epoch 6/25 batch 87/87 train_loss=1.5228 train_acc=0.4063 rss=136.5MB
+[11:49:37] epoch 6 done train_loss=1.5228 train_acc=0.4063 val_loss=1.5049 val_acc=0.3443 val_f1_macro=0.1759 val_bal_acc=0.2100 lr=0.0005 time=84.9s
+[11:49:37]   no improvement (5/7)
+[11:49:47] epoch 7/25 batch 20/87 train_loss=1.5127 train_acc=0.3875 rss=168.8MB
+[11:49:56] epoch 7/25 batch 40/87 train_loss=1.5347 train_acc=0.4125 rss=162.0MB
+[11:50:05] epoch 7/25 batch 60/87 train_loss=1.5790 train_acc=0.3667 rss=162.0MB
+[11:50:14] epoch 7/25 batch 80/87 train_loss=1.5459 train_acc=0.3750 rss=162.1MB
+[11:50:17] epoch 7/25 batch 87/87 train_loss=1.5362 train_acc=0.3919 rss=168.6MB
+[11:50:23] epoch 7 done train_loss=1.5362 train_acc=0.3919 val_loss=1.3809 val_acc=0.3607 val_f1_macro=0.1803 val_bal_acc=0.2200 lr=0.00025 time=45.9s
+[11:50:23]   no improvement (6/7)
+[11:50:32] epoch 8/25 batch 20/87 train_loss=1.5376 train_acc=0.4875 rss=166.8MB
+[11:50:40] epoch 8/25 batch 40/87 train_loss=1.5111 train_acc=0.4062 rss=166.5MB
+[11:50:48] epoch 8/25 batch 60/87 train_loss=1.5274 train_acc=0.4083 rss=164.7MB
+[11:50:57] epoch 8/25 batch 80/87 train_loss=1.5144 train_acc=0.3906 rss=164.7MB
+[11:51:00] epoch 8/25 batch 87/87 train_loss=1.5157 train_acc=0.3890 rss=154.0MB
+[11:51:07] epoch 8 done train_loss=1.5157 train_acc=0.3890 val_loss=1.4055 val_acc=0.3115 val_f1_macro=0.1690 val_bal_acc=0.1900 lr=0.00025 time=44.2s
+[11:51:07]   no improvement (7/7)
+[11:51:07] Early stopping at epoch 8 (best epoch 1, best val_f1_macro 0.2643)
+[11:51:07] Loading best checkpoint for final test evaluation (official test set, untouched)...

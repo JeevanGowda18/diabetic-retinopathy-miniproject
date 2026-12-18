@@ -1,0 +1,42 @@
+{
+  "0": {
+    "name": "No DR",
+    "support": 34,
+    "sensitivity_recall": 0.47058823529411764,
+    "specificity": 0.7391304347826086,
+    "precision": 0.47058823529411764,
+    "f1": 0.47058823529411764
+  },
+  "1": {
+    "name": "Mild NPDR",
+    "support": 5,
+    "sensitivity_recall": 0.0,
+    "specificity": 1.0,
+    "precision": 0.0,
+    "f1": 0.0
+  },
+  "2": {
+    "name": "Moderate NPDR",
+    "support": 32,
+    "sensitivity_recall": 0.46875,
+    "specificity": 0.4507042253521127,
+    "precision": 0.2777777777777778,
+    "f1": 0.3488372093023256
+  },
+  "3": {
+    "name": "Severe NPDR",
+    "support": 19,
+    "sensitivity_recall": 0.15789473684210525,
+    "specificity": 0.8571428571428571,
+    "precision": 0.2,
+    "f1": 0.17647058823529413
+  },
+  "4": {
+    "name": "Proliferative DR",
+    "support": 13,
+    "sensitivity_recall": 0.0,
+    "specificity": 1.0,
+    "precision": 0.0,
+    "f1": 0.0
+  }
+}

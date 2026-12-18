@@ -1,0 +1,2 @@
+[12:15:53] Starting training. device=cpu params=215333 train=64 val=24 test=24
+[12:15:53] RAM at start: {'process_rss_mb': 382.6, 'system_total_mb': 16067.4, 'system_available_mb': 2054.0, 'system_used_percent': 87.2}

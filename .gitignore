@@ -36,5 +36,11 @@ data/*.db-shm
 *.out
 *.err
 .DS_Store
-Thumbs.db
+Thumbs.b
 desktop.ini
+
+# Credentials and tokens (never commit)
+.gmail_tokens/
+*.pem
+*.key
+ credentials/

@@ -77,9 +77,13 @@ def create_app(config_name=None, register_cli=True):
     # This enables React Router client-side navigation and serves the SPA.
     from flask import send_from_directory
 
-    _frontend_dist = os.path.join(BACKEND_DIR, "dist")
-    _frontend_index = os.path.join(_frontend_dist, "index.html")
+    # Vite builds to backend/dist (sibling of backend/app); support legacy
+    # backend/app/dist too.
+    _dist_candidates = [BACKEND_DIR.parent / "dist", BACKEND_DIR / "dist"]
+    _frontend_dist = next((c for c in _dist_candidates if (c / "index.html").is_file()), _dist_candidates[0])
+    _frontend_index = _frontend_dist / "index.html"
 
+    @app.route("/", defaults={"path": ""})
     @app.route("/<path:path>")
     def _serve_frontend(path):
         # Never intercept API routes — let the blueprints handle them.
@@ -87,13 +91,14 @@ def create_app(config_name=None, register_cli=True):
             return error_response(404, "Endpoint not found.", "NOT_FOUND")
 
         # Serve static assets (JS, CSS, images) from the dist folder.
-        static_path = os.path.join(_frontend_dist, path)
-        if os.path.isfile(static_path):
-            return send_from_directory(_frontend_dist, path)
+        if path:
+            static_path = _frontend_dist / path
+            if static_path.is_file():
+                return send_from_directory(str(_frontend_dist), path)
 
         # Everything else (React Router routes) serves index.html.
-        if os.path.isfile(_frontend_index):
-            return send_from_directory(_frontend_dist, "index.html")
+        if _frontend_index.is_file():
+            return send_from_directory(str(_frontend_dist), "index.html")
 
         # Fallback if the frontend hasn't been built yet.
         return error_response(
@@ -142,7 +147,6 @@ def _setup_cors(app):
 
 def _register_cli(app):
     from app.scripts.seed_data import seed
-    from app.scripts.train_model import main as train_main
 
     @app.cli.command("seed-data")
     def seed_cmd():
@@ -150,4 +154,5 @@ def _register_cli(app):
 
     @app.cli.command("train-model")
     def train_cmd():
+        from app.scripts.train_model import main as train_main
         train_main()

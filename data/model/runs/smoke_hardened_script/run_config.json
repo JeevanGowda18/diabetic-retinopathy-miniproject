@@ -1,0 +1,25 @@
+{
+  "run_id": "smoke_hardened_script",
+  "seed": 42,
+  "dataset_root": "..\\data\\datasets\\idrid",
+  "input_size": 224,
+  "batch_size": 4,
+  "epochs": 1,
+  "lr": 0.001,
+  "weight_decay": 0.0001,
+  "val_frac": 0.15,
+  "test_frac": 0.15,
+  "patience": 2,
+  "num_workers": 0,
+  "device": "cpu",
+  "model_arch": "dr-lightweight-cnn-v1",
+  "num_classes": 5,
+  "class_names": [
+    "No DR",
+    "Mild NPDR",
+    "Moderate NPDR",
+    "Severe NPDR",
+    "Proliferative DR"
+  ],
+  "smoke": true
+}

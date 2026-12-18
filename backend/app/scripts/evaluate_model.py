@@ -1,4 +1,4 @@
-"""Model evaluation for DR Vision AI — produces a traceable evaluation report.
+﻿"""Model evaluation for DR Vision AI â€” produces a traceable evaluation report.
 
 This script does NOT train, modify or alter the AI model or its prediction
 logic. It only:
@@ -85,7 +85,7 @@ def _balanced_accuracy(y_true: np.ndarray, y_pred: np.ndarray) -> float:
 
 def run_inference(items, batch_size: int = 8):
     """Run the existing inference pipeline over labelled items."""
-    model, device = ModelLoader.load()
+    model, device, _meta = ModelLoader.load()
     y_true, y_pred, y_prob, confidences, files = [], [], [], [], []
     probs_all = []
 
@@ -233,10 +233,10 @@ def evaluate(dataset_root: Path, batch_size: int = 8, output: Path | None = None
         "modelName": Config.MODEL_ARCH,
         "modelVersion": Config.MODEL_ARCH,
         "modelPath": str(Config.MODEL_PATH),
-        "device": ModelLoader.load()[1],
+        "device": device,
         "inputSize": Config.MODEL_INPUT_SIZE,
         "dataset": {
-            "name": "IDRiD — B. Disease Grading",
+            "name": "IDRiD â€” B. Disease Grading",
             "path": str(dataset_root),
             "testSize": total,
             "trainPoolSize": len(train_pool),
